@@ -31,7 +31,7 @@ class AdManager(QObject):
 
     @property
     def show_ads(self):
-        return not self.account.premium and self.data.get("show_ads", True)
+        return False    # (동원LABS) 광고를 쓰지 않는다
 
     def fetch(self):
         token = self.account.data.get("token")

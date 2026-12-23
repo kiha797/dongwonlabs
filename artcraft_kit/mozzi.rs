@@ -267,7 +267,7 @@ impl State {
     }
 
     fn show_ads(&self) -> bool {
-        !self.premium() && self.ads["show_ads"].as_bool() != Some(false)
+        false // (동원LABS) 광고를 쓰지 않는다
     }
 
     fn refresh(&self) {
