@@ -1,0 +1,5 @@
+PySide6>=6.6
+pyzipper>=0.3.6
+py7zr>=0.22
+# build only: pip-licenses 6 makes a broken license list
+pip-licenses<6

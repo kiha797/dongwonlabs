@@ -1,0 +1,6 @@
+PySide6>=6.6
+pypdf>=5.0,<7
+pypdfium2>=4.30
+Pillow>=10.0
+# build only: pip-licenses 6 makes a broken license list
+pip-licenses<6

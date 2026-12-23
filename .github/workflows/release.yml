@@ -1,0 +1,475 @@
+# 동원LABS 설치파일 자동 만들기 + 자동 업데이트 배포
+# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌포토 · 모찌벡터 · 모찌한글 설치파일(Setup.exe)을 만들고
+# 저장소의 [Releases] (다운로드 페이지)에 올립니다. 설치된 프로그램은 이것을 보고 스스로 업데이트합니다.
+#
+# 언제 실행되나요?
+#  - main 브랜치에 프로그램 코드(mochi_* · shared · artcraft_kit)가 바뀌어 올라오면 자동으로 (버전은 끝자리 +1)
+#  - 저장소 > Actions > "설치파일 만들기" > Run workflow (버전을 비워 두면 자동, 직접 적어도 됨)
+name: 설치파일 만들기
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "버전 (비워 두면 지금 버전의 끝자리 +1, 예: 1.3.0 → 1.3.1)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "mochi_*/**"
+      - "shared/**"
+      - "artcraft_kit/**"
+      - ".github/workflows/release.yml"
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+# 배포는 한 번에 하나씩 (먼저 시작한 것이 끝난 뒤 다음 것)
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: 버전 정하기
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      py: ${{ steps.plan.outputs.py }}
+      craft: ${{ steps.plan.outputs.craft }}
+      hwp: ${{ steps.plan.outputs.hwp }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 바뀐 프로그램 고르기
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/plan.py
+
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ github.event.inputs.version }}"
+          if [ -z "$v" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then v="${GITHUB_REF_NAME#v}"; fi
+          if [ -z "$v" ]; then
+            last=$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name 2>/dev/null || echo v1.0.0)
+            last="${last#v}"
+            IFS=. read -r a b c <<< "$last"
+            v="$a.$b.$((c + 1))"
+          fi
+          echo "새 버전: $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.name }}
+    needs: version
+    if: needs.version.outputs.py != '[]'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.version.outputs.py) }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 버전 정하기
+        id: ver
+        run: |
+          "version=${{ needs.version.outputs.version }}" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 필요한 프로그램 설치
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: 버전 번호 넣기
+        run: |
+          (Get-Content brand.py -Encoding utf8) -replace 'APP_VERSION = ".*"', 'APP_VERSION = "${{ steps.ver.outputs.version }}"' | Set-Content brand.py -Encoding utf8
+
+      - name: 실행파일(exe) 만들기
+        run: |
+          pyinstaller --noconfirm --clean --windowed --name ${{ matrix.exe }} --icon assets\app.ico --paths ..\shared --add-data "assets;assets" ${{ matrix.extra }} main.py
+
+      - name: 실행 점검 (selftest)
+        run: |
+          $p = Start-Process -FilePath "dist\${{ matrix.exe }}\${{ matrix.exe }}.exe" -ArgumentList "--selftest" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "${{ matrix.name }} 실행 점검이 3분 안에 끝나지 않았어요" }
+          if ($p.ExitCode -ne 0) { throw "${{ matrix.name }} 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
+          Write-Host "${{ matrix.name }} 실행 점검 통과"
+
+      - name: 오픈소스 라이선스 넣기 (설치 폴더의 licenses)
+        run: |
+          $lic = "dist\${{ matrix.exe }}\licenses"
+          New-Item -ItemType Directory -Force $lic | Out-Null
+          python -m pip install -q pip-licenses
+          $skip = @("pyinstaller", "pyinstaller-hooks-contrib", "pip-licenses", "prettytable", "wcwidth", "pip", "setuptools", "altgraph", "pefile", "pywin32-ctypes", "packaging")
+          python -m piplicenses --from=mixed --with-authors --with-urls --with-license-file --no-license-path --format=plain-vertical --ignore-packages $skip --output-file "$lic\THIRD_PARTY_LICENSES.txt"
+          if ((Get-Item "$lic\THIRD_PARTY_LICENSES.txt").Length -lt 10000) { throw "라이선스 목록이 너무 짧아요" }
+          Copy-Item "$env:pythonLocation\LICENSE.txt" "$lic\PYTHON_LICENSE.txt"
+          Copy-Item "..\shared\OPEN_SOURCE.txt" "$lic\README.txt"
+          Get-ChildItem $lic
+
+      - name: Inno Setup 준비
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+
+      - name: 설치파일(Setup.exe) 만들기
+        run: |
+          $out = & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer.iss 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { $t = $out.Substring([Math]::Max(0, $out.Length - 1800)) -replace "`r?`n", " | "; Write-Host "::error title=installer::$t"; exit 1 }
+          Get-ChildItem installer_output
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.exe }}
+          path: ${{ matrix.dir }}/installer_output/${{ matrix.exe }}_Setup.exe
+          if-no-files-found: error
+
+  # 모찌포토 · 모찌벡터: 아트크래프트(PhotoCraft · VectorCraft) 오픈소스를 받아서
+  # artcraft_kit/apply.py 로 모찌 버전으로 바꾼 뒤 Rust 로 빌드한다
+  craft:
+    name: ${{ matrix.name }}
+    needs: version
+    if: needs.version.outputs.craft != '[]'
+    runs-on: windows-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.version.outputs.craft) }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 버전 정하기
+        id: ver
+        run: |
+          "version=${{ needs.version.outputs.version }}" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 원본 소스 받기 (고정된 커밋)
+        run: |
+          $u = (Get-Content artcraft_kit/upstream.json -Raw | ConvertFrom-Json).${{ matrix.app }}
+          git init -q src
+          # 윈도우 줄바꿈(CRLF)으로 바뀌면 apply.py 가 고칠 곳을 못 찾으니 원본 그대로 받는다
+          git -C src config core.autocrlf false
+          git -C src remote add origin $u.repo
+          git -C src fetch -q --depth 1 origin $u.rev
+          git -C src checkout -q FETCH_HEAD
+
+      - name: 모찌 버전으로 바꾸기 (이름 · 아이콘 · 로그인 · 광고 · 업데이트)
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: |
+          python -m pip install -q Pillow
+          python artcraft_kit/apply.py ${{ matrix.app }} src ${{ steps.ver.outputs.version }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src -> target
+          key: ${{ matrix.app }}
+
+      - name: 실행파일(exe) 만들기
+        working-directory: src
+        env:
+          # Visual C++ 런타임이 없는 PC 에서도 바로 실행되게 런타임을 exe 안에 넣는다
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: cargo build --release -p ${{ matrix.pkg }}
+
+      - name: 설치할 파일 모으기
+        run: |
+          $dist = "${{ matrix.dir }}/dist"
+          New-Item -ItemType Directory -Force "$dist/licenses" | Out-Null
+          Copy-Item "src/target/release/${{ matrix.pkg }}.exe" "$dist/${{ matrix.exe }}.exe"
+          foreach ($f in @("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")) {
+            if (Test-Path "src/$f") { Copy-Item "src/$f" "$dist/licenses/$f" }
+          }
+          Get-ChildItem $dist -Recurse | Select-Object FullName, Length
+
+      - name: 실행 점검 (--version)
+        run: |
+          $p = Start-Process -FilePath "${{ matrix.dir }}/dist/${{ matrix.exe }}.exe" -ArgumentList "--version" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "${{ matrix.name }} 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
+          Write-Host "${{ matrix.name }} 실행 점검 통과"
+
+      - name: Inno Setup 준비
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+
+      - name: 설치파일(Setup.exe) 만들기
+        working-directory: ${{ matrix.dir }}
+        run: |
+          $out = & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer.iss 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { $t = $out.Substring([Math]::Max(0, $out.Length - 1800)) -replace "`r?`n", " | "; Write-Host "::error title=installer::$t"; exit 1 }
+          Get-ChildItem installer_output
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.exe }}
+          path: ${{ matrix.dir }}/installer_output/${{ matrix.exe }}_Setup.exe
+          if-no-files-found: error
+
+  # 모찌한글 ①: 오픈소스 HWP 편집기(rhwp)의 편집 엔진(WebAssembly) · 편집 화면을 리눅스에서 만든다 (원본과 같은 방식)
+  hwp-web:
+    name: 모찌한글 (편집 화면)
+    needs: version
+    if: needs.version.outputs.hwp == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 원본 소스 받기 (필요한 폴더만, 고정된 커밋)
+        run: |
+          repo=$(python3 -c "import json;print(json.load(open('artcraft_kit/upstream.json'))['hwp']['repo'])")
+          rev=$(python3 -c "import json;print(json.load(open('artcraft_kit/upstream.json'))['hwp']['rev'])")
+          python3 -c "import json;print('\n'.join(json.load(open('artcraft_kit/upstream.json'))['hwp']['paths']))" > paths.txt
+          git init -q src
+          git -C src remote add origin "$repo"
+          git -C src sparse-checkout set --no-cone --stdin < paths.txt
+          git -C src fetch -q --depth 1 --filter=blob:none origin "$rev"
+          git -C src checkout -q FETCH_HEAD
+          # 필요한 폴더만 받은 저장소라 cargo 가 git 정보를 읽다 멈춘다 → git 정보는 지운다
+          rm -rf src/.git
+          ls src
+
+      - name: 모찌한글로 바꾸기 (이름 · 아이콘 · 로그인 · 광고 · 업데이트)
+        run: |
+          python3 -m pip install -q Pillow
+          python3 artcraft_kit/apply.py hwp src ${{ needs.version.outputs.version }}
+
+      - name: 편집 엔진(WebAssembly) 만들기
+        working-directory: src
+        run: |
+          curl -sSfL --retry 5 -o /tmp/wp.tgz https://github.com/rustwasm/wasm-pack/releases/download/v0.15.0/wasm-pack-v0.15.0-x86_64-unknown-linux-musl.tar.gz
+          tar -xzf /tmp/wp.tgz -C /tmp
+          export PATH="/tmp/wasm-pack-v0.15.0-x86_64-unknown-linux-musl:$PATH"
+          rustup show
+          # wasm-opt(최적화 도구) 내려받기 실패를 피하려고 최적화는 건너뛴다. 실패하면 오류 끝부분을 알림으로 남긴다.
+          set -o pipefail
+          if ! wasm-pack build --target web --release --no-opt 2>&1 | tee /tmp/wasm.log; then
+            echo "::error title=wasm-pack::$(tail -c 2500 /tmp/wasm.log | tr '\n' ' ')"
+            exit 1
+          fi
+
+      - name: 편집 화면 만들기
+        working-directory: src/rhwp-studio
+        env:
+          RHWP_WITHOUT_HWPCTRL: "1"
+        run: |
+          set -o pipefail
+          npm ci --no-audit --no-fund
+          if ! npm run build 2>&1 | tee /tmp/studio.log; then
+            echo "::error title=studio::$(tail -c 2500 /tmp/studio.log | tr '\n' ' ')"
+            exit 1
+          fi
+
+      - name: 다음 단계로 넘길 파일 모으기
+        run: |
+          mkdir -p hwpout/rhwp-studio hwpout/licenses
+          cp -r src/rhwp-studio/dist hwpout/rhwp-studio/dist
+          cp -r src/mochi-desk hwpout/mochi-desk
+          cp src/LICENSE src/THIRD_PARTY_LICENSES.md hwpout/licenses/ 2>/dev/null || true
+          # 함께 넣는 글꼴의 라이선스 원문
+          mkdir -p hwpout/licenses/fonts
+          cp mochi_hwp/licenses/fonts/* hwpout/licenses/fonts/
+          cp src/assets/fonts/FONTS.md src/assets/fonts/*OFL*.txt hwpout/licenses/fonts/ 2>/dev/null || true
+          curl -sSfL --retry 3 -o hwpout/licenses/fonts/GUST-FONT-LICENSE.txt \
+            https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt \
+            || echo "Latin Modern Math: GUST Font License - https://www.gust.org.pl/projects/e-foundry/licenses" > hwpout/licenses/fonts/GUST-FONT-LICENSE.txt
+          if ls src/rhwp-studio/dist/fonts | grep -E '^(Cafe24|Happiness)'; then echo "::error title=fonts::재배포 조건이 불분명한 글꼴이 남아 있어요"; exit 1; fi
+          du -sh hwpout
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hwp-web
+          path: hwpout
+          if-no-files-found: error
+
+      - name: 모찌한글 웹 버전 만들기 (홈페이지 /hwp/ · 핸드폰에서도 열림)
+        working-directory: src/rhwp-studio
+        env:
+          RHWP_WITHOUT_HWPCTRL: "1"
+        run: |
+          if ! npx vite build --base /hwp/ --outDir dist-web 2>&1 | tee /tmp/web.log; then
+            echo "::error title=hwp-web::$(tail -c 2500 /tmp/web.log | tr '\n' ' ')"
+            exit 1
+          fi
+          python3 ../../mochi_hwp/web/make_web.py dist-web
+          (cd dist-web && zip -qr ../../../MochiHwp_Web.zip .)
+          ls -la ../../MochiHwp_Web.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MochiHwp_Web
+          path: MochiHwp_Web.zip
+          if-no-files-found: error
+
+  # 모찌한글 ②: 윈도우에서 데스크톱 앱(exe)과 설치파일을 만든다
+  hwp:
+    name: 모찌한글
+    needs: [version, hwp-web]
+    if: needs.version.outputs.hwp == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: hwp-web
+          path: src
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: 데스크톱 앱(exe) 만들기
+        working-directory: src/mochi-desk
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cmd /c "cargo build --release > build.log 2>&1"
+          $code = $LASTEXITCODE
+          Get-Content build.log -Tail 60
+          if ($code -ne 0) {
+            $t = (Get-Content build.log -Tail 40) -join ' '
+            Write-Output "::error title=tauri::$t"
+            exit 1
+          }
+
+      - name: 설치할 파일 모으기
+        run: |
+          $dist = "mochi_hwp/dist"
+          New-Item -ItemType Directory -Force "$dist/licenses" | Out-Null
+          Copy-Item "src/mochi-desk/target/release/MochiHwp.exe" "$dist/MochiHwp.exe"
+          Copy-Item "src/licenses/*" "$dist/licenses/"
+          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile "$dist/MicrosoftEdgeWebview2Setup.exe"
+          Get-ChildItem $dist -Recurse | Select-Object FullName, Length
+
+      - name: 실행 점검 (--version)
+        run: |
+          $p = Start-Process -FilePath "mochi_hwp/dist/MochiHwp.exe" -ArgumentList "--version" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "모찌한글 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
+          Write-Host "모찌한글 실행 점검 통과"
+
+      - name: Inno Setup 준비
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+
+      - name: 설치파일(Setup.exe) 만들기
+        working-directory: mochi_hwp
+        run: |
+          $out = & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ needs.version.outputs.version }}" installer.iss 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { $t = $out.Substring([Math]::Max(0, $out.Length - 1800)) -replace "`r?`n", " | "; Write-Host "::error title=installer::$t"; exit 1 }
+          Get-ChildItem installer_output
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MochiHwp
+          path: mochi_hwp/installer_output/MochiHwp_Setup.exe
+          if-no-files-found: error
+
+  release:
+    name: 다운로드 페이지에 올리기
+    needs: [version, build, craft, hwp, hwp-web]
+    # 안 만든 프로그램은 건너뛰고, 만든 것 중 하나라도 실패하면 올리지 않는다
+    if: ${{ !failure() && !cancelled() && needs.version.outputs.any == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          pattern: Mochi*
+          merge-multiple: true
+
+      - name: 버전 정하기
+        id: ver
+        run: echo "version=${{ needs.version.outputs.version }}" >> "$GITHUB_OUTPUT"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: 동원LABS v${{ steps.ver.outputs.version }}
+          make_latest: "true"
+          body: |
+            ## 🍡 동원LABS 프로그램 v${{ steps.ver.outputs.version }}
+            | 프로그램 | 설치파일 |
+            |---|---|
+            | 📸 모찌캡처 | `MochiCapture_Setup.exe` |
+            | 📄 모찌PDF | `MochiPDF_Setup.exe` |
+            | 🗜️ 모찌압축 | `MochiZip_Setup.exe` |
+            | 🎨 모찌포토 (포토샵 대체) | `MochiPhoto_Setup.exe` |
+            | ✒️ 모찌벡터 (일러스트 대체) | `MochiVector_Setup.exe` |
+            | 📝 모찌한글 (한글 HWP · HWPX 편집) | `MochiHwp_Setup.exe` |
+
+            이번 배포에는 바뀐 프로그램의 설치파일만 들어 있습니다.
+
+            [필수] 설치된 프로그램은 자동으로 이 버전으로 업데이트됩니다.
+
+            Windows 10 / 11 · 새 버전은 자동으로 업데이트됩니다 · https://lab.ipharmkorea.com
+          files: |
+            out/*.exe
+            out/MochiHwp_Web.zip
+
+      # 홈페이지가 새 웹 버전을 받도록 버전 번호를 바꿔 main 에 올린다 → Cloudflare 가 홈페이지를 다시 배포
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+      - name: 홈페이지에 모찌한글 웹 새 버전 올리기
+        if: needs.version.outputs.hwp == 'true'
+        working-directory: repo
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main
+            echo "${{ steps.ver.outputs.version }}" > web/hwp-version.txt
+            git add web/hwp-version.txt
+            git diff --cached --quiet && break
+            git commit -q -m "모찌한글 웹 v${{ steps.ver.outputs.version }} 을 홈페이지에 올리기"
+            git push -q origin HEAD:main && break
+            sleep $((i * 5))
+          done
