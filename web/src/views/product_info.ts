@@ -112,4 +112,26 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     ],
     formats: ["HWP", "HWPX", "HML", "PDF 저장", "HTML", "DOC"],
   },
+  remote: {
+    headline: "여러 PC를 한 화면에서",
+    intro: "등록한 PC 화면을 관제창에 모아 보고, 허용된 PC는 내 자리에서 바로 조작해요. 보거나 조작하는 동안 상대 PC에 내 이름이 표시되고 기록이 남아요.",
+    shots: [
+      { src: "/img/shots/remote-wall.png", title: "관제창", desc: "PC 화면을 한눈에 보고, 연결이 끊기거나 화면이 멈춘 PC를 바로 찾아요. 관제창은 여러 개 만들 수 있어요." },
+      { src: "/img/shots/remote-focus.png", title: "크게 보고 조작하기", desc: "PC를 누르면 원래 해상도로 크게 열려요. 허용된 PC는 마우스와 키보드로 조작할 수 있어요." },
+    ],
+    features: [
+      { icon: "🖥️", title: "관제창 여러 개", desc: "부서별 · 용도별로 관제창을 나누고, 다른 모니터에 새 창으로" },
+      { icon: "🖱️", title: "원격 조작", desc: "상대 PC에서 허용하고 조작 권한을 받은 사람만, PC마다 한 명씩" },
+      { icon: "🔔", title: "상태 알림", desc: "연결 끊김 · 잠금 · 화면 멈춤을 알려 줘요" },
+      { icon: "🏷️", title: "보는 사람 표시", desc: "누가 보고 있는지 상대 PC 화면 위에 이름이 나와요" },
+      { icon: "📝", title: "기록", desc: "누가 언제 보고 조작했는지 1년 동안 남아요. 화면은 저장하지 않아요" },
+      { icon: "🔒", title: "지정된 사람만", desc: "동원 WORKS OTP 로그인과 관제자 지정이 모두 필요해요" },
+    ],
+    steps: [
+      { title: "관제자 지정 받기", desc: "전산관리자에게 관제자 지정을 요청하세요. 조작하려면 조작 권한도 필요해요." },
+      { title: "PC 등록하기", desc: "전산관리자가 등록 번호를 만들고, 볼 PC에서 프로그램을 실행해 번호를 넣어요." },
+      { title: "열어서 보기", desc: "[모찌리모트 열기]를 누르고 동원 WORKS로 로그인한 뒤, 보고 싶은 PC를 누르세요." },
+    ],
+    formats: ["Windows 10", "Windows 11"],
+  },
 };

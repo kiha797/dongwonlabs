@@ -1,6 +1,6 @@
 // 사용자 사이트 화면
 import { displayName } from "../auth";
-import { APP_NAMES, fmt, type Device, type DeviceCode, type Product, type User } from "../db";
+import { APP_NAMES, fmt, LINKS, type Device, type DeviceCode, type Product, type User } from "../db";
 import { Badge, BRAND, Csrf, Layout, type PageCtx } from "./layout";
 import { PRODUCT_INFO } from "./product_info";
 
@@ -19,7 +19,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
         <div>
           <span class="badge">직원 전용 · Windows · 자동 업데이트</span>
           <h1>일 잘하는 PC 도구,<br /><em>한곳에서 받으세요.</em></h1>
-          <p>캡처 · PDF · 압축 · 한글 문서까지.<br />설치한 뒤 프로그램에서 로그인하면 새 버전이 자동으로 설치됩니다.</p>
+          <p>캡처 · PDF · 압축 · 한글 문서에 원격 관제까지.<br />설치한 뒤 프로그램에서 로그인하면 새 버전이 자동으로 설치됩니다.</p>
           <a class="btn btn-pink btn-lg" href="#products">제품 둘러보기</a>
         </div>
         <div class="app-bento">
@@ -40,9 +40,12 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
           {products.map((p) => (
             <div class="card">
               <ProductIcon p={p} />
-              <h3>{p.name} {p.status === "coming" ? <Badge kind="gray">출시 예정</Badge> : <Badge kind="mint">v{p.version}</Badge>}</h3>
+              <h3>{p.name} {p.status === "coming" ? <Badge kind="gray">출시 예정</Badge> : <Badge kind="mint">{LINKS[p.slug] ? "관제자 전용" : `v${p.version}`}</Badge>}</h3>
               <p>{p.tagline}</p>
-              {p.status === "released" ? (
+              {p.status === "released" && LINKS[p.slug] ? (
+                <><a class="btn btn-pink btn-sm" href={LINKS[p.slug]} target="_blank" rel="noopener">열기</a>
+                  <a class="btn btn-sm btn-ghost" href={`/products/${p.slug}`}>자세히</a></>
+              ) : p.status === "released" ? (
                 <><a class="btn btn-pink btn-sm" href={`/download/${p.slug}`}>다운로드</a>
                   <a class="btn btn-sm btn-ghost" href={`/products/${p.slug}`}>자세히</a>
                   {p.slug === "hwp" && <a class="btn btn-sm btn-ghost" href="/hwp/">📱 웹에서 열기</a>}</>
@@ -79,7 +82,10 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
             {info?.similar && <span class="badge">{info.similar}</span>}
             <h1 style="font-size:44px">{info?.headline || p.name}</h1>
             <p>{info?.intro || p.tagline}</p>
-            {released ? (
+            {released && LINKS[p.slug] ? (
+              <><a class="btn btn-pink btn-lg" href={LINKS[p.slug]} target="_blank" rel="noopener">{p.name} 열기</a>
+                <p class="small muted" style="margin-top:12px">브라우저에서 바로 열려요 · 지정된 관제자만 들어갈 수 있어요</p></>
+            ) : released ? (
               <><a class="btn btn-pink btn-lg" href={`/download/${p.slug}`}>다운로드 (v{p.version})</a>
                 {p.slug === "hwp" && <a class="btn btn-lg btn-ghost" href="/hwp/" style="margin-left:8px">📱 핸드폰 · 브라우저에서 바로 열기</a>}
                 <p class="small muted" style="margin-top:12px">Windows 10 / 11 · 새 버전은 자동으로 업데이트돼요</p>
@@ -142,7 +148,7 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
                 ))}
               </div>
               <div class="formats">
-                <b>지원하는 파일</b>
+                <b>{LINKS[p.slug] ? "등록할 수 있는 PC" : "지원하는 파일"}</b>
                 {info.formats.map((f) => <span class="badge badge-gray">{f}</span>)}
               </div>
             </div>

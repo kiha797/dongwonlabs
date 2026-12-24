@@ -2,7 +2,7 @@
 import { Hono } from "hono";
 import { randomToken, safeNext, saveSession, sha256 } from "../auth";
 import { exchange, fileOf, newState, sendFile, upsertUser, WORKS } from "../works";
-import { activeDevices, now, type DeviceCode, type Product } from "../db";
+import { activeDevices, now, type DeviceCode, type Product, LINKS } from "../db";
 import { type AppEnv, type C, flashRedirect, form, pageCtx } from "../ctx";
 import * as V from "../views/pages";
 import { notifyUser } from "../live";
@@ -37,6 +37,7 @@ site.get("/products/:slug", async (c) => {
 site.get("/download/:slug", async (c) => {
   const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ?").bind(c.req.param("slug")).first<Product>();
   if (!p) return c.notFound();
+  if (LINKS[p.slug]) return c.redirect(LINKS[p.slug]);
   const file = fileOf(p.slug);
   const r = p.status === "released" && file ? await sendFile(c.env, p.version, file) : null;
   if (!r) return flashRedirect(c, "info", `${p.name} 설치 파일을 준비하고 있습니다. 잠시 후 다시 받아 주세요.`, `/products/${p.slug}`);

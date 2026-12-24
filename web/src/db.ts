@@ -157,6 +157,10 @@ async function seed(env: Env) {
         ""),
     ]);
   }
+  // 모찌리모트: 설치파일이 아니라 따로 있는 사이트로 연결한다 (LINKS)
+  await env.DB.prepare("INSERT OR IGNORE INTO products (slug, name, sort, status, version, color, tagline, description) VALUES (?,?,?,?,?,?,?,?)")
+    .bind("remote", "모찌리모트", 5, "released", "", "#2f7f9e", "여러 PC 화면을 한눈에 보고 조작",
+      "등록한 PC 화면을 관제창에 모아 보고, 허용된 PC는 마우스와 키보드로 조작해요.").run();
   // (동원LABS) 광고를 쓰지 않으므로 예시 광고를 넣지 않는다
 }
 
@@ -204,6 +208,8 @@ export const SUB_STATUS: Record<string, string> = { active: "이용 중", cancel
 export const SUB_METHOD: Record<string, string> = { toss: "카드 자동결제", test: "테스트 결제", manual: "관리자 부여" };
 export const PAY_STATUS: Record<string, string> = { paid: "결제 완료", failed: "결제 실패", refunded: "환불" };
 export const APP_NAMES: Record<string, string> = { capture: "모찌캡처", pdf: "모찌PDF", zip: "모찌압축", hwp: "모찌한글" };
+/** 내려받지 않고 웹 주소로 여는 제품 */
+export const LINKS: Record<string, string> = { remote: "https://remote.ipharmkorea.com/" };
 
 export function adRunning(ad: Ad): boolean {
   const t = now();
