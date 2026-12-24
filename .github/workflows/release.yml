@@ -1,5 +1,5 @@
 # 동원LABS 설치파일 자동 만들기 + 자동 업데이트 배포
-# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌포토 · 모찌벡터 · 모찌한글 설치파일(Setup.exe)을 만들고
+# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌한글 설치파일(Setup.exe)을 만들고
 # 동원LABS(labs.ipharmkorea.com) 보관함에 올립니다. 이 저장소는 공개이므로 설치파일을 여기(Releases · Artifacts)에 올리지 않습니다.
 #
 # 언제 실행되나요?
@@ -40,7 +40,6 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       py: ${{ steps.plan.outputs.py }}
-      craft: ${{ steps.plan.outputs.craft }}
       hwp: ${{ steps.plan.outputs.hwp }}
       any: ${{ steps.plan.outputs.any }}
       files: ${{ steps.plan.outputs.files }}
@@ -133,102 +132,6 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
 
       - name: 설치파일(Setup.exe) 만들기
-        run: |
-          $out = & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer.iss 2>&1 | Out-String
-          Write-Host $out
-          if ($LASTEXITCODE -ne 0) { $t = $out.Substring([Math]::Max(0, $out.Length - 1800)) -replace "`r?`n", " | "; Write-Host "::error title=installer::$t"; exit 1 }
-          Get-ChildItem installer_output
-
-      - name: 동원LABS 보관함에 올리기 (로그인한 직원만 받을 수 있음)
-        env:
-          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
-        working-directory: .
-        run: |
-          curl.exe -sS --fail-with-body --retry 3 --retry-all-errors -A "dongwonlabs-build" -H "Authorization: Bearer $env:RELEASE_KEY" -T "${{ matrix.dir }}/installer_output/${{ matrix.exe }}_Setup.exe" "$env:LABS/api/release/${{ needs.version.outputs.version }}/${{ matrix.exe }}_Setup.exe"
-          if ($LASTEXITCODE -ne 0) { throw "올리기 실패" }
-
-  # 모찌포토 · 모찌벡터: 아트크래프트(PhotoCraft · VectorCraft) 오픈소스를 받아서
-  # artcraft_kit/apply.py 로 모찌 버전으로 바꾼 뒤 Rust 로 빌드한다
-  craft:
-    name: ${{ matrix.name }}
-    needs: version
-    if: needs.version.outputs.craft != '[]'
-    runs-on: windows-latest
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.version.outputs.craft) }}
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: 버전 정하기
-        id: ver
-        run: |
-          "version=${{ needs.version.outputs.version }}" >> $env:GITHUB_OUTPUT
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: 원본 소스 받기 (고정된 커밋)
-        run: |
-          $u = (Get-Content artcraft_kit/upstream.json -Raw | ConvertFrom-Json).${{ matrix.app }}
-          git init -q src
-          # 윈도우 줄바꿈(CRLF)으로 바뀌면 apply.py 가 고칠 곳을 못 찾으니 원본 그대로 받는다
-          git -C src config core.autocrlf false
-          git -C src remote add origin $u.repo
-          git -C src fetch -q --depth 1 origin $u.rev
-          git -C src checkout -q FETCH_HEAD
-
-      - name: 모찌 버전으로 바꾸기 (이름 · 아이콘 · 로그인 · 광고 · 업데이트)
-        env:
-          PYTHONUTF8: "1"
-          PYTHONIOENCODING: "utf-8"
-        run: |
-          python -m pip install -q Pillow
-          python artcraft_kit/apply.py ${{ matrix.app }} src ${{ steps.ver.outputs.version }}
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src -> target
-          key: ${{ matrix.app }}
-
-      - name: 실행파일(exe) 만들기
-        working-directory: src
-        env:
-          # Visual C++ 런타임이 없는 PC 에서도 바로 실행되게 런타임을 exe 안에 넣는다
-          RUSTFLAGS: "-C target-feature=+crt-static"
-        run: cargo build --release -p ${{ matrix.pkg }}
-
-      - name: 설치할 파일 모으기
-        run: |
-          $dist = "${{ matrix.dir }}/dist"
-          New-Item -ItemType Directory -Force "$dist/licenses" | Out-Null
-          Copy-Item "src/target/release/${{ matrix.pkg }}.exe" "$dist/${{ matrix.exe }}.exe"
-          foreach ($f in @("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")) {
-            if (Test-Path "src/$f") { Copy-Item "src/$f" "$dist/licenses/$f" }
-          }
-          Get-ChildItem $dist -Recurse | Select-Object FullName, Length
-
-      - name: 실행 점검 (--version)
-        run: |
-          $p = Start-Process -FilePath "${{ matrix.dir }}/dist/${{ matrix.exe }}.exe" -ArgumentList "--version" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "${{ matrix.name }} 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
-          Write-Host "${{ matrix.name }} 실행 점검 통과"
-
-      - name: Inno Setup 준비
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-
-      - name: 설치파일(Setup.exe) 만들기
-        working-directory: ${{ matrix.dir }}
         run: |
           $out = & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer.iss 2>&1 | Out-String
           Write-Host $out
@@ -421,7 +324,7 @@ jobs:
 
   release:
     name: 새 버전으로 바꾸기
-    needs: [version, build, craft, hwp, hwp-web]
+    needs: [version, build, hwp, hwp-web]
     # 안 만든 프로그램은 건너뛰고, 만든 것 중 하나라도 실패하면 바꾸지 않는다
     if: ${{ !failure() && !cancelled() && needs.version.outputs.any == 'true' }}
     runs-on: ubuntu-latest

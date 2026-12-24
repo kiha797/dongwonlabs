@@ -68,7 +68,7 @@ export async function upsertUser(env: Env, w: WorksUser): Promise<User> {
 // ---------- 설치파일 (R2) ----------
 export const FILES: Record<string, string> = {
   "MochiCapture_Setup.exe": "capture", "MochiPDF_Setup.exe": "pdf", "MochiZip_Setup.exe": "zip",
-  "MochiPhoto_Setup.exe": "photo", "MochiVector_Setup.exe": "vector", "MochiHwp_Setup.exe": "hwp", "MochiHwp_Web.zip": "",
+  "MochiHwp_Setup.exe": "hwp", "MochiHwp_Web.zip": "",
 };
 export const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,5}$/;
 export const fileOf = (slug: string) => Object.keys(FILES).find((f) => FILES[f] === slug && slug) || "";

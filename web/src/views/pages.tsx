@@ -19,7 +19,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
         <div>
           <span class="badge">직원 전용 · Windows · 자동 업데이트</span>
           <h1>일 잘하는 PC 도구,<br /><em>한곳에서 받으세요.</em></h1>
-          <p>캡처 · PDF · 압축 · 사진 · 벡터 · 한글 문서까지.<br />설치한 뒤 프로그램에서 로그인하면 새 버전이 자동으로 설치됩니다.</p>
+          <p>캡처 · PDF · 압축 · 한글 문서까지.<br />설치한 뒤 프로그램에서 로그인하면 새 버전이 자동으로 설치됩니다.</p>
           <a class="btn btn-pink btn-lg" href="#products">제품 둘러보기</a>
         </div>
         <div class="app-bento">
