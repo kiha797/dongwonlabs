@@ -1,5 +1,5 @@
 # 동원LABS 설치파일 자동 만들기 + 자동 업데이트 배포
-# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌한글 · 모찌셀 설치파일(Setup.exe)을 만들고
+# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌문서 · 모찌셀 설치파일(Setup.exe)을 만들고
 # 동원LABS(labs.ipharmkorea.com) 보관함에 올립니다. 이 저장소는 공개이므로 설치파일을 여기(Releases · Artifacts)에 올리지 않습니다.
 #
 # 언제 실행되나요?
@@ -148,9 +148,9 @@ jobs:
           curl.exe -sS --fail-with-body --retry 3 --retry-all-errors -A "dongwonlabs-build" -H "Authorization: Bearer $env:RELEASE_KEY" -T "${{ matrix.dir }}/installer_output/${{ matrix.exe }}_Setup.exe" "$env:LABS/api/release/${{ needs.version.outputs.version }}/${{ matrix.exe }}_Setup.exe"
           if ($LASTEXITCODE -ne 0) { throw "올리기 실패" }
 
-  # 모찌한글 ①: 오픈소스 HWP 편집기(rhwp)의 편집 엔진(WebAssembly) · 편집 화면을 리눅스에서 만든다 (원본과 같은 방식)
+  # 모찌문서 ①: 오픈소스 HWP 편집기(rhwp)의 편집 엔진(WebAssembly) · 편집 화면을 리눅스에서 만든다 (원본과 같은 방식)
   hwp-web:
-    name: 모찌한글 (편집 화면)
+    name: 모찌문서 (편집 화면)
     needs: version
     if: needs.version.outputs.hwp == 'true'
     runs-on: ubuntu-latest
@@ -180,7 +180,7 @@ jobs:
           rm -rf src/.git
           ls src
 
-      - name: 모찌한글로 바꾸기 (이름 · 아이콘 · 로그인 · 광고 · 업데이트)
+      - name: 모찌문서로 바꾸기 (이름 · 아이콘 · 로그인 · 광고 · 업데이트)
         run: |
           python3 -m pip install -q Pillow
           python3 artcraft_kit/apply.py hwp src ${{ needs.version.outputs.version }}
@@ -234,7 +234,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: 모찌한글 웹 버전 만들기 (홈페이지 /hwp/ · 핸드폰에서도 열림)
+      - name: 모찌문서 웹 버전 만들기 (홈페이지 /hwp/ · 핸드폰에서도 열림)
         working-directory: src/rhwp-studio
         env:
           RHWP_WITHOUT_HWPCTRL: "1"
@@ -247,7 +247,7 @@ jobs:
           (cd dist-web && zip -qr ../../../MochiHwp_Web.zip .)
           ls -la ../../MochiHwp_Web.zip
 
-      - name: 동원LABS 보관함에 올리기 (모찌한글 웹)
+      - name: 동원LABS 보관함에 올리기 (모찌문서 웹)
         if: github.ref_name == 'main'
         env:
           RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
@@ -255,9 +255,9 @@ jobs:
           curl -sS --fail-with-body --retry 3 --retry-all-errors -A "dongwonlabs-build" -H "Authorization: Bearer $RELEASE_KEY" \
             -T MochiHwp_Web.zip "$LABS/api/release/${{ needs.version.outputs.version }}/MochiHwp_Web.zip"
 
-  # 모찌한글 ②: 윈도우에서 데스크톱 앱(exe)과 설치파일을 만든다
+  # 모찌문서 ②: 윈도우에서 데스크톱 앱(exe)과 설치파일을 만든다
   hwp:
-    name: 모찌한글
+    name: 모찌문서
     needs: [version, hwp-web]
     if: needs.version.outputs.hwp == 'true'
     runs-on: windows-latest
@@ -301,8 +301,8 @@ jobs:
       - name: 실행 점검 (--version)
         run: |
           $p = Start-Process -FilePath "mochi_hwp/dist/MochiHwp.exe" -ArgumentList "--version" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "모찌한글 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
-          Write-Host "모찌한글 실행 점검 통과"
+          if ($p.ExitCode -ne 0) { throw "모찌문서 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
+          Write-Host "모찌문서 실행 점검 통과"
 
       - name: Inno Setup 준비
         run: |
@@ -316,6 +316,23 @@ jobs:
           Write-Host $out
           if ($LASTEXITCODE -ne 0) { $t = $out.Substring([Math]::Max(0, $out.Length - 1800)) -replace "`r?`n", " | "; Write-Host "::error title=installer::$t"; exit 1 }
           Get-ChildItem installer_output
+
+      - name: 설치 점검 (예전 이름 바로가기 정리 · 새 이름 바로가기)
+        working-directory: mochi_hwp
+        run: |
+          $desk = [Environment]::GetFolderPath("CommonDesktopDirectory"); $menu = [Environment]::GetFolderPath("CommonPrograms")
+          New-Item -ItemType Directory -Force "$menu/모찌한글" | Out-Null
+          Set-Content "$desk/모찌한글.lnk" "x"; Set-Content "$menu/모찌한글/모찌한글.lnk" "x"
+          $p = Start-Process "installer_output/MochiHwp_Setup.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/ALLUSERS","/TASKS=desktopicon" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(240000)) { throw "설치가 4분 안에 끝나지 않았어요" }
+          if ($p.ExitCode -ne 0) { throw "설치 실패 ($($p.ExitCode))" }
+          Get-Process MochiHwp -ErrorAction SilentlyContinue | Stop-Process -Force
+          if ((Test-Path "$desk/모찌한글.lnk") -or (Test-Path "$menu/모찌한글")) { throw "예전 바로가기가 남아 있어요" }
+          if (-not ((Test-Path "$desk/모찌문서.lnk") -and (Test-Path "$menu/모찌문서/모찌문서.lnk"))) { throw "새 바로가기가 없어요" }
+          $n = (Get-ItemProperty "Registry::HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.hwp\shell\MochiHwp")."(default)"
+          if ($n -ne "모찌문서로 열기") { throw "오른쪽 클릭 메뉴 이름이 달라요: $n" }
+          Write-Host "설치 점검 통과"
 
       - name: 동원LABS 보관함에 올리기 (로그인한 직원만 받을 수 있음)
         if: github.ref_name == 'main'

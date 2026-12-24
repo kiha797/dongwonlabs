@@ -8,7 +8,7 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(WEB, ".hwp");
 
 if (process.env.MOZZI_SKIP_HWP === "1") {
-  console.log("모찌한글 웹: 건너뜀 (MOZZI_SKIP_HWP=1)");
+  console.log("모찌문서 웹: 건너뜀 (MOZZI_SKIP_HWP=1)");
   process.exit(0);
 }
 // 배포.py 가 보관함(R2)에서 받아 둔 ZIP 의 경로를 넘겨준다
@@ -39,4 +39,4 @@ for (let n = 0; n < count; n++) {
   files++;
 }
 if (!existsSync(join(OUT, "index.html"))) { console.error("웹 버전에 index.html 이 없어요."); process.exit(1); }
-console.log(`모찌한글 웹 준비 완료: 파일 ${files}개 → web/.hwp`);
+console.log(`모찌문서 웹 준비 완료: 파일 ${files}개 → web/.hwp`);

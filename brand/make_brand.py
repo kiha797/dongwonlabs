@@ -3,7 +3,7 @@
 사용법 (저장소 맨 위에서):  python brand/make_brand.py
 만드는 것:
   web/public/img/favicon.svg, mochi.svg, apps/<제품>.svg     (홈페이지)
-  artcraft_kit/icons/<photo|vector|hwp>.svg/-1024.png/.ico (모찌포토 · 벡터 · 한글 설치파일 아이콘)
+  artcraft_kit/icons/<photo|vector|hwp>.svg/-1024.png/.ico (모찌포토 · 벡터 · 문서 설치파일 아이콘)
   mochi_<capture|pdf|zip>/assets/app.png/.ico               (모찌캡처 · PDF · 압축 아이콘)
 색을 바꾸려면 아래 COLORS / APPS 만 고치고 다시 실행하면 된다.
 """
@@ -56,11 +56,12 @@ APPS = {
                '<path d="M32 22v11" stroke="#6A35EA" stroke-width="3" stroke-linecap="round"/>'
                '<circle cx="32" cy="35" r="2.6" fill="#6A35EA"/>'
                '<rect x="27" y="47" width="10" height="5" rx="1.5" fill="#fff"/>'),
-    "hwp": ("#4C8DFF", "#2356D8",
-            # 문서 + '한'
-            '<rect x="16" y="12" width="32" height="40" rx="5" fill="#fff"/>'
-            '<text x="32" y="41.5" font-family="\'Malgun Gothic\', \'NanumSquareRound\', \'Apple SD Gothic Neo\', sans-serif" '
-            'font-weight="900" font-size="22" fill="#2356D8" text-anchor="middle">한</text>'),
+    "hwp": ("#C06BD6", "#8A3AA6",
+            # 귀퉁이를 접은 종이 + 글줄 + 연필 (글자를 넣지 않는다: 다른 회사 제품으로 오인되지 않게)
+            '<path d="M20 12h16l10 10v26a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4Z" fill="#fff"/>'
+            '<path d="M36 12v7a3 3 0 0 0 3 3h7Z" fill="#E3BDEB"/>'
+            '<path d="M23 28h15M23 35h11M23 42h7" stroke="#B064C6" stroke-width="3.2" stroke-linecap="round"/>'
+            '<path d="M49.5 28.5l5 5L41 47l-6.5 1.5L36 42Z" fill="#FFD166" stroke="#8A3AA6" stroke-width="2.4" stroke-linejoin="round"/>'),
 }
 
 

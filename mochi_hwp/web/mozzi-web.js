@@ -1,4 +1,4 @@
-// 모찌한글 웹 (labs.ipharmkorea.com/hwp/): 편집 화면 위에 동원LABS 막대를 붙인다
+// 모찌문서 웹 (labs.ipharmkorea.com/hwp/): 편집 화면 위에 동원LABS 막대를 붙인다
 // - 로그인은 홈페이지 로그인을 그대로 쓴다 (같은 주소라 따로 로그인할 필요 없음)
 // - 광고는 쓰지 않는다 (동원LABS)
 // - 문서는 서버로 올라가지 않고 이 기기(브라우저) 안에서만 열고 고친다
@@ -35,7 +35,7 @@
     document.head.appendChild(style);
     const bar = document.createElement('div');
     bar.id = 'mz-web';
-    bar.innerHTML = `<a class="mz-logo" href="/products/hwp" title="동원LABS 홈페이지"><img src="/hwp/icons/icon-192.png" alt=""><span>모찌한글 웹</span></a>
+    bar.innerHTML = `<a class="mz-logo" href="/products/hwp" title="동원LABS 홈페이지"><img src="/hwp/icons/icon-192.png" alt=""><span>모찌문서 웹</span></a>
       <div class="mz-ad"></div><div class="mz-gap"></div>
       <a class="mz-btn mz-pc" href="/products/hwp">PC 버전 받기</a>
       <a class="mz-btn mz-acc" href="/login?next=/hwp/">로그인</a>`;

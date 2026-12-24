@@ -83,7 +83,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     formats: ["ZIP", "7Z", "TAR", "TAR.GZ", "TAR.BZ2", "TAR.XZ"],
   },
   hwp: {
-    headline: "문서 열기 · 고치기, 모찌한글",
+    headline: "문서 열기 · 고치기, 모찌문서",
     intro: ".hwp · .hwpx 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본 그대로 보여 주고, PDF 로도 저장할 수 있어요.",
     shots: [
       { src: "/img/shots/hwp-editor.png", title: "한눈에 보이는 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자를 갖췄어요. 수식 · 다단 시험지도 원본 그대로 보여요." },
@@ -101,7 +101,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "🖱️", title: "두 번 눌러 열기", desc: "연결된 프로그램이 없는 PC 에서는 .hwp 를 두 번 누르면 바로 열려요" },
     ],
     steps: [
-      { title: "문서 열기", desc: ".hwp · .hwpx 파일에서 오른쪽 클릭 → '모찌한글로 열기', 또는 [파일 → 열기]." },
+      { title: "문서 열기", desc: ".hwp · .hwpx 파일에서 오른쪽 클릭 → '모찌문서로 열기', 또는 [파일 → 열기]." },
       { title: "고치기", desc: "글자를 고치고, 위쪽 서식 막대에서 글꼴 · 크기 · 정렬을 바꿔요." },
       { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. .hwp · .hwpx · PDF 로 저장할 수 있어요." },
     ],

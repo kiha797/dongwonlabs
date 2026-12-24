@@ -1,7 +1,7 @@
-; 모찌한글 설치 프로그램 (Inno Setup 6)
+; 모찌문서 설치 프로그램 (Inno Setup 6)
 ; GitHub 의 .github/workflows/release.yml 이 자동으로 만듭니다.
 ; (dist\MochiHwp.exe 는 아트크래프트 rhwp 소스를 artcraft_kit\apply.py 로 바꿔서 빌드한 결과)
-#define MyAppName "모찌한글"
+#define MyAppName "모찌문서"
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
@@ -16,6 +16,8 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL=https://labs.ipharmkorea.com
 DefaultDirName={autopf}\MochiHwp
 DefaultGroupName={#MyAppName}
+; 예전 이름(모찌한글)의 시작 메뉴 폴더를 다시 쓰지 않는다
+UsePreviousGroup=no
 OutputDir=installer_output
 OutputBaseFilename=MochiHwp_Setup
 SetupIconFile=..\artcraft_kit\icons\hwp.ico
@@ -45,6 +47,9 @@ Source: "dist\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recur
 ; 예전(파이썬) 버전의 파일 정리
 Type: filesandordirs; Name: "{app}\_internal"
 Type: files; Name: "{app}\*.pyd"
+; 예전 이름(모찌한글)의 바로가기 정리
+Type: files; Name: "{autodesktop}\모찌한글.lnk"
+Type: filesandordirs; Name: "{autoprograms}\모찌한글"
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -52,16 +57,16 @@ Name: "{group}\{#MyAppName} 제거"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Registry]
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwp\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌한글로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwp\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌문서로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwp\shell\MochiHwp"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwp\shell\MochiHwp\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwpx\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌한글로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwpx\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌문서로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwpx\shell\MochiHwp"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwpx\shell\MochiHwp\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌한글로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌문서로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-; 한컴오피스가 없는 PC 에서는 .hwp · .hwpx 를 두 번 누르면 모찌한글로 열리게 (한컴오피스가 있으면 그대로 둔다)
+; 연결된 프로그램이 없는 PC 에서는 .hwp · .hwpx 를 두 번 누르면 모찌문서로 열리게 (다른 프로그램이 있으면 그대로 둔다)
 Root: HKA; Subkey: "Software\Classes\.hwp"; ValueType: string; ValueName: ""; ValueData: "MochiHwp_hwp"; Flags: uninsdeletevalue; Check: NoOtherHwpApp('.hwp')
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp"; ValueType: string; ValueName: ""; ValueData: "HWP 문서"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
@@ -73,7 +78,7 @@ Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx\shell\open\command"; ValueTyp
 
 [Run]
 Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Microsoft Edge WebView2 설치 중..."; Flags: waituntilterminated; Check: NeedsWebView2
-Filename: "{app}\{#MyAppExeName}"; Description: "모찌한글 지금 실행"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "모찌문서 지금 실행"; Flags: nowait postinstall skipifsilent
 ; 자동 업데이트(조용히 설치)가 끝나면 프로그램을 다시 켠다
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: WizardSilent
 

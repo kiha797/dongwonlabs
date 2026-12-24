@@ -21,7 +21,7 @@ KIT = os.path.dirname(os.path.abspath(__file__))
 APPS = {
     "photo": {"upstream": "PhotoCraft", "lower": "photocraft", "name": "모찌포토", "app_id": "MochiPhoto",
               "slug": "photo", "rdns": "ai.storyteller.photocraft"},
-    "hwp": {"upstream": "rhwp", "lower": "rhwp", "name": "모찌한글", "app_id": "MochiHwp",
+    "hwp": {"upstream": "rhwp", "lower": "rhwp", "name": "모찌문서", "app_id": "MochiHwp",
             "slug": "hwp", "rdns": "kr.rhwp.desk"},
     "vector": {"upstream": "VectorCraft", "lower": "vectorcraft", "name": "모찌벡터", "app_id": "MochiVector",
                "slug": "vector", "rdns": "ai.storyteller.vectorcraft"},
@@ -304,7 +304,7 @@ def mozzi_core(app, version):
 
 
 def apply_hwp(root, version):
-    """오픈소스 HWP 편집기(rhwp)의 웹 화면을 모찌한글로 바꾸고, 데스크톱 앱(Tauri)을 붙인다"""
+    """오픈소스 HWP 편집기(rhwp)의 웹 화면을 모찌문서로 바꾸고, 데스크톱 앱(Tauri)을 붙인다"""
     app = APPS["hwp"]
     repo = os.path.dirname(KIT)
     # 빌드에 필요 없는 도구 · 바인딩은 내려받지 않으므로 워크스페이스에서 뺀다
@@ -324,18 +324,19 @@ def apply_hwp(root, version):
             for n in os.listdir(d):
                 if n.startswith(("Cafe24", "Happiness")):
                     os.remove(os.path.join(d, n))
-    edit(root, f"{st}/index.html", "<title>rhwp-studio</title>", "<title>모찌한글</title>")
-    edit(root, f"{st}/index.html", "rhwp-studio 문서 편집기", "모찌한글 문서 편집기")
-    edit(root, f"{st}/src/ui/document-title.ts", "`${bridge.fileName} - rhwp-studio`", "`${bridge.fileName} - 모찌한글`")
-    edit(root, f"{st}/src/ui/document-title.ts", ": 'rhwp-studio';", ": '모찌한글';")
+    edit(root, f"{st}/index.html", "<title>rhwp-studio</title>", "<title>모찌문서</title>")
+    edit(root, f"{st}/index.html", "rhwp-studio 문서 편집기", "모찌문서 문서 편집기")
+    edit(root, f"{st}/src/ui/document-title.ts", "`${bridge.fileName} - rhwp-studio`", "`${bridge.fileName} - 모찌문서`")
+    edit(root, f"{st}/src/ui/document-title.ts", ": 'rhwp-studio';", ": '모찌문서';")
     about = f"{st}/src/ui/about-dialog.ts"
-    edit(root, about, "titleEn.textContent = 'HWP/HWPX Compatible Module for Rust';", "titleEn.textContent = '모찌한글';")
+    edit(root, about, "titleEn.textContent = 'HWP/HWPX Compatible Module for Rust';", "titleEn.textContent = '모찌문서';")
     edit(root, about, "version.textContent = `Version ${__APP_VERSION__}`;", f"version.textContent = '버전 {version}';")
     edit(root, about, "tech.textContent = 'Rust + WebAssembly + TypeScript';", "tech.textContent = '동원LABS · labs.ipharmkorea.com';")
     edit(root, about, "copyright.textContent = '\\u00A9 2026 rhwp: Edward Kim';",
          "copyright.textContent = '\\u00A9 2026 동원LABS · 오픈소스 라이선스 전문은 설치 폴더의 licenses 폴더에 있습니다.';")
-    for loc, pairs in (("ko", (('"HWP 오픈소스 편집"', '"HWP · HWPX 문서 편집기"'), ("rhwp 기본 지원 글꼴", "모찌한글 기본 지원 글꼴"),
-                               ("rhwp는 브라우저의", "모찌한글은 브라우저의"))),
+    for loc, pairs in (("ko", (('"HWP 오픈소스 편집"', '"HWP · HWPX 문서 편집기"'), ("rhwp 기본 지원 글꼴", "모찌문서 기본 지원 글꼴"),
+                               ("rhwp는 브라우저의", "모찌문서는 브라우저의"),
+                               ("Word 문서(.doc)로 내보내기", "문서(.doc)로 내보내기"), ("Word가 열 수 있는 HTML 기반", "HTML 기반"))),
                        ("en", (('"Open source HWP editing"', '"HWP · HWPX document editor"'), ("the rhwp default set", "the MochiHwp default set"),
                                ("rhwp checks", "MochiHwp checks"), ("rhwp uses your", "MochiHwp uses your")))):
         for a, b in pairs:

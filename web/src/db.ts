@@ -152,7 +152,7 @@ async function seed(env: Env) {
       env.DB.prepare(ins).bind("zip", "모찌압축", 3, "released", "1.0.0", "#f28a00", "암호 압축까지 되는 압축 프로그램",
         "ZIP · 7Z 압축하기/풀기 · TAR 풀기 · 암호(AES-256) · 한글 이름 깨진 ZIP 복구 · 마우스 오른쪽 메뉴로 바로 풀기.",
         ""),
-      env.DB.prepare(ins).bind("hwp", "모찌한글", 4, "released", "1.3.0", "#3f7cf4", "문서(.hwp · .hwpx) 열고 고치기",
+      env.DB.prepare(ins).bind("hwp", "모찌문서", 4, "released", "1.3.0", "#9a48b4", "문서(.hwp · .hwpx) 열고 고치기",
         ".hwp · .hwpx 문서 열기 · 편집 · 저장. 표 · 그림 · 수식 · 머리말/꼬리말, PDF 저장.",
         ""),
     ]);
@@ -210,7 +210,7 @@ export const activeDevices = async (env: Env, userId: number) =>
 export const SUB_STATUS: Record<string, string> = { active: "이용 중", canceled: "해지 예약", past_due: "결제 실패", expired: "종료" };
 export const SUB_METHOD: Record<string, string> = { toss: "카드 자동결제", test: "테스트 결제", manual: "관리자 부여" };
 export const PAY_STATUS: Record<string, string> = { paid: "결제 완료", failed: "결제 실패", refunded: "환불" };
-export const APP_NAMES: Record<string, string> = { capture: "모찌캡처", pdf: "모찌PDF", zip: "모찌압축", hwp: "모찌한글", cell: "모찌셀" };
+export const APP_NAMES: Record<string, string> = { capture: "모찌캡처", pdf: "모찌PDF", zip: "모찌압축", hwp: "모찌문서", cell: "모찌셀" };
 /** 내려받지 않고 웹 주소로 여는 제품 */
 export const LINKS: Record<string, string> = { remote: "https://remote.ipharmkorea.com/" };
 
