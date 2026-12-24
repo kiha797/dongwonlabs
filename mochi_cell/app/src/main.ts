@@ -84,7 +84,7 @@ const fresh = () => load(read(blank(), "새 통합 문서", opts), "새 통합 �
 function openBytes(b: Uint8Array, name: string, handle?: any) {
   if (/\.(csv|txt)$/i.test(name)) {
     const l = read(blank(), name, opts), s = l.data.sheets.s1, c = parseCsv(b); s.cellData = c.cells; s.rowCount = Math.max(1000, c.rows + 200); s.columnCount = Math.max(52, c.cols + 12);
-    l.notes.push("CSV 파일입니다. 저장하면 서식과 수식을 담을 수 있는 엑셀 파일(.xlsx)로 저장됩니다."); load(l, name.replace(/\.\w+$/, "") + ".xlsx", undefined, true); return;
+    l.notes.push("CSV 파일입니다. 저장하면 서식과 수식을 담을 수 있는 .xlsx 파일로 저장됩니다."); load(l, name.replace(/\.\w+$/, "") + ".xlsx", undefined, true); return;
   }
   load(read(open(b), name, opts), name, handle);
 }
@@ -118,11 +118,11 @@ async function leave(): Promise<boolean> {
 }
 
 // ---- 파일 ----
-const XL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", types = (n: string) => /\.xlsm$/i.test(n) ? [{ description: "엑셀 매크로 파일", accept: { "application/vnd.ms-excel.sheet.macroEnabled.12": [".xlsm"] } }] : [{ description: "엑셀 파일", accept: { [XL]: [".xlsx"] } }];
+const XL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", types = (n: string) => /\.xlsm$/i.test(n) ? [{ description: "매크로 통합 문서", accept: { "application/vnd.ms-excel.sheet.macroEnabled.12": [".xlsm"] } }] : [{ description: "통합 문서", accept: { [XL]: [".xlsx"] } }];
 async function pick() {
   if (!await leave()) return;
   if (W.showOpenFilePicker) {
-    const [h] = await W.showOpenFilePicker({ types: [{ description: "엑셀 · CSV 파일", accept: { [XL]: [".xlsx", ".xlsm", ".xls"], "text/csv": [".csv", ".txt"] } }] }).catch((e: Error) => { if (e.name === "AbortError") return []; throw e; });
+    const [h] = await W.showOpenFilePicker({ types: [{ description: "통합 문서 · CSV 파일", accept: { [XL]: [".xlsx", ".xlsm", ".xls"], "text/csv": [".csv", ".txt"] } }] }).catch((e: Error) => { if (e.name === "AbortError") return []; throw e; });
     if (h) await openFile(await h.getFile(), h);
   } else $("pick").click();
 }

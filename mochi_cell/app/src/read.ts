@@ -35,16 +35,16 @@ export function blank(): Record<string, Uint8Array> {
 }
 
 export function open(bytes: Uint8Array): Record<string, Uint8Array> {
-  if (bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Error("암호가 걸린 파일이거나 옛 엑셀 형식(.xls)입니다. 엑셀에서 암호를 풀고 .xlsx로 저장한 뒤 열어 주세요.");
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Error("암호가 걸린 파일이거나 옛 형식(.xls)입니다. 원래 만든 프로그램에서 암호를 풀고 .xlsx로 저장한 뒤 열어 주세요.");
   let total = 0;
   try {
     return unzipSync(bytes, { filter: (x) => { total += x.originalSize; if (total > 1.5e9) throw new Error("big"); return !x.name.endsWith("/"); } });
-  } catch (e) { throw new Error((e as Error).message === "big" ? "파일이 너무 커서 열 수 없습니다." : "엑셀 파일이 아니거나 손상된 파일입니다."); }
+  } catch (e) { throw new Error((e as Error).message === "big" ? "파일이 너무 커서 열 수 없습니다." : "통합 문서가 아니거나 손상된 파일입니다."); }
 }
 
 export function read(files: Record<string, Uint8Array>, name: string, opt: ReadOpt = {}): Loaded {
   const book = rels(files, "").find((r) => r.type === "officeDocument")?.target ?? "xl/workbook.xml";
-  if (!files[book] || !/<workbook\b/.test(T(files, book))) throw new Error("엑셀 통합 문서(.xlsx)가 아닙니다.");
+  if (!files[book] || !/<workbook\b/.test(T(files, book))) throw new Error("통합 문서(.xlsx)가 아닙니다.");
   const bookDoc = split(T(files, book)), bookRels = rels(files, book), by = (t: string) => bookRels.find((r) => r.type === t)?.target ?? "";
   const stylePath = by("styles") || full(book, "styles.xml"), sstPath = by("sharedStrings") || full(book, "sharedStrings.xml");
   const styles = new Styles(T(files, stylePath) || strFromU8(blank()["xl/styles.xml"]), themeColors(T(files, by("theme"))));
@@ -143,7 +143,7 @@ export function read(files: Record<string, Uint8Array>, name: string, opt: ReadO
   if (!data.sheetOrder.length) throw new Error("열 수 있는 시트가 없습니다.");
   if (nChart) notes.add(`차트 ${nChart}개는 화면에 보이지 않지만 저장할 때 그대로 남습니다.`);
   if (nPic) notes.add(`그림 ${nPic}개는 화면에 보이지 않지만 저장할 때 그대로 남습니다.`);
-  if (bookRels.some((r) => r.type === "pivotCacheDefinition")) notes.add("피벗 테이블은 마지막 결과만 보이고, 새로 고침은 엑셀에서 해야 합니다.");
+  if (bookRels.some((r) => r.type === "pivotCacheDefinition")) notes.add("피벗 테이블은 마지막 결과만 보이고, 새로 고침은 원래 만든 프로그램에서 해야 합니다.");
   if (Object.keys(files).some((f) => /vbaProject\.bin$/.test(f))) notes.add("매크로는 실행되지 않지만 저장할 때 그대로 남습니다.");
   if (frozen) notes.add(`다른 파일을 참조하거나 지원하지 않는 수식 ${frozen}개는 마지막 결과값으로 보이고 다시 계산되지 않습니다. 수식은 저장할 때 남습니다.`);
   const names: Record<string, any> = {}, order = split(kid(bookDoc, "sheets")!.xml).kids.map((k) => "s" + top(k.xml).sheetId);

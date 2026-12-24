@@ -59,11 +59,11 @@ Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\MochiCell
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\MochiCell\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 ; 엑셀이 없는 PC 에서는 .xlsx · .xlsm 을 두 번 누르면 모찌셀로 열리게 (엑셀 등 다른 프로그램이 있으면 그대로 둔다)
 Root: HKA; Subkey: "Software\Classes\.xlsx"; ValueType: string; ValueName: ""; ValueData: "MochiCell_xlsx"; Flags: uninsdeletevalue; Check: NoOtherApp('.xlsx')
-Root: HKA; Subkey: "Software\Classes\MochiCell_xlsx"; ValueType: string; ValueName: ""; ValueData: "엑셀 문서"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\MochiCell_xlsx"; ValueType: string; ValueName: ""; ValueData: "통합 문서"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiCell_xlsx\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
 Root: HKA; Subkey: "Software\Classes\MochiCell_xlsx\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\.xlsm"; ValueType: string; ValueName: ""; ValueData: "MochiCell_xlsm"; Flags: uninsdeletevalue; Check: NoOtherApp('.xlsm')
-Root: HKA; Subkey: "Software\Classes\MochiCell_xlsm"; ValueType: string; ValueName: ""; ValueData: "엑셀 매크로 문서"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\MochiCell_xlsm"; ValueType: string; ValueName: ""; ValueData: "매크로 통합 문서"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiCell_xlsm\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
 Root: HKA; Subkey: "Software\Classes\MochiCell_xlsm\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 

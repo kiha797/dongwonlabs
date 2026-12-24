@@ -43,7 +43,7 @@ const Head = ({ title }: { title: string }) => (
 
 /** 상단 메뉴 「프로그램」: 하는 일별로 묶는다 */
 const PROGRAMS: [string, [string, string, string][]][] = [
-  ["문서", [["cell", "모찌셀", "엑셀 파일 열기 · 고치기"], ["hwp", "모찌한글", "한글 문서 열기 · 고치기"], ["pdf", "모찌PDF", "합치기 · 나누기 · 변환"]]],
+  ["문서", [["cell", "모찌셀", "표 계산 문서 열기 · 고치기"], ["hwp", "모찌한글", ".hwp 문서 열기 · 고치기"], ["pdf", "모찌PDF", "합치기 · 나누기 · 변환"]]],
   ["업무 도구", [["capture", "모찌캡처", "화면 캡처 · 편집"], ["zip", "모찌압축", "압축하기 · 풀기"], ["remote", "모찌리모트", "여러 PC 원격 관제"]]],
 ];
 const MENU_JS = `(()=>{const all=()=>[...document.querySelectorAll('.header details[open]')];addEventListener('click',e=>all().forEach(d=>{if(!d.contains(e.target))d.open=false}));addEventListener('keydown',e=>{if(e.key==='Escape')all().forEach(d=>{d.open=false;d.querySelector('summary').focus()})})})()`;

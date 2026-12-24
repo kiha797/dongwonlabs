@@ -10,14 +10,12 @@ export type ProductInfo = {
   features: Feature[];
   steps: { title: string; desc: string }[];
   formats: string[];
-  similar?: string;
 };
 
 export const PRODUCT_INFO: Record<string, ProductInfo> = {
   capture: {
     headline: "클릭 한 번으로 끝내는 화면 캡처 · 편집",
     intro: "원하는 부분을 찍고, 결과창에서 바로 표시·글자·모자이크까지. 보고서나 업무 메신저에 붙이기 좋은 캡처를 가장 빠르게 만들어요.",
-    similar: "알캡처 · 픽픽 대체",
     shots: [
       { src: "/img/shots/capture-editor.png", title: "결과창에서 바로 편집", desc: "캡처하자마자 도형 · 화살표 · 글자 · 형광펜 · 모자이크로 표시하고, 오른쪽 '최근 캡처 목록'에서 다시 열 수 있어요." },
       { src: "/img/shots/capture-launcher.png", title: "작은 실행창", desc: "직접지정 · 창 · 단위영역 · 전체화면 · 스크롤 · 크기지정, 6가지 캡처를 한 줄에서 골라요. 숫자키 1~6 으로도 돼요." },
@@ -41,7 +39,6 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
   pdf: {
     headline: "PDF 합치기 · 나누기 · 변환을 한 곳에서",
     intro: "여러 PDF를 하나로 합치거나 필요한 쪽만 뽑고, 사진을 PDF로 바꾸고, 메일로 보내기 좋게 용량까지 줄여요. 인터넷에 올리지 않고 내 PC에서 처리해서 안전해요.",
-    similar: "알PDF · 이지PDF 대체",
     shots: [
       { src: "/img/shots/pdf-home.png", title: "한눈에 보이는 도구", desc: "합치기 · 나누기 · 페이지 편집 · 이미지↔PDF · 용량 줄이기 · 암호를 카드로 골라요." },
       { src: "/img/shots/pdf-merge.png", title: "끌어다 놓고 합치기", desc: "PDF 파일을 끌어다 놓고 순서만 정하면 한 파일로 합쳐져요." },
@@ -65,7 +62,6 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
   zip: {
     headline: "암호 압축까지 되는 압축 프로그램",
     intro: "파일에서 오른쪽 클릭 한 번으로 압축하고 풀어요. 다른 PC에서 만든 ZIP의 한글 이름이 깨져 있으면 자동으로 고쳐 줘요.",
-    similar: "알집 · 반디집 대체",
     shots: [
       { src: "/img/shots/zip-home.png", title: "간단한 첫 화면", desc: "압축하기 · 압축 파일 열기 · 바로 풀기, 세 가지만 기억하면 돼요." },
       { src: "/img/shots/zip-view.png", title: "압축 파일 안 미리 보기", desc: "풀기 전에 안에 든 파일과 폴더를 보고, 필요한 것만 골라 풀 수 있어요." },
@@ -87,53 +83,51 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     formats: ["ZIP", "7Z", "TAR", "TAR.GZ", "TAR.BZ2", "TAR.XZ"],
   },
   hwp: {
-    headline: "한글(HWP) 문서 편집, 모찌한글",
-    intro: "한컴오피스가 없어도 .hwp · .hwpx 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본 그대로 보여 주고, PDF 로도 저장할 수 있어요.",
-    similar: "한컴오피스 한글 · 한컴뷰어 대체",
+    headline: "문서 열기 · 고치기, 모찌한글",
+    intro: ".hwp · .hwpx 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본 그대로 보여 주고, PDF 로도 저장할 수 있어요.",
     shots: [
-      { src: "/img/shots/hwp-editor.png", title: "한글과 비슷한 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자까지 한글과 비슷해요. 수식 · 다단 시험지도 원본 그대로 보여요." },
+      { src: "/img/shots/hwp-editor.png", title: "한눈에 보이는 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자를 갖췄어요. 수식 · 다단 시험지도 원본 그대로 보여요." },
       { src: "/img/shots/hwp-table.png", title: "공문서 · 보고서도 그대로", desc: "제안요청서 · 공문 같은 문서를 글꼴 · 그림 · 테두리까지 원본에 가깝게 보여 주고 고칠 수 있어요." },
-      { src: "/img/shots/hwp-menu.png", title: "익숙한 메뉴", desc: "파일 · 편집 · 보기 · 입력 · 서식 · 쪽 · 표 메뉴와 단축키(Alt+Enter 줄 추가 등)가 한글과 비슷해요." },
+      { src: "/img/shots/hwp-menu.png", title: "익숙한 메뉴", desc: "파일 · 편집 · 보기 · 입력 · 서식 · 쪽 · 표 메뉴와 단축키(Alt+Enter 줄 추가 등)로 바로 쓸 수 있어요." },
     ],
     features: [
-      { icon: "📄", title: "HWP · HWPX 열기", desc: "한글 5.0(.hwp) · 개방형(.hwpx) 문서, HML 일부도" },
-      { icon: "✍️", title: "편집 · 저장", desc: "글자 · 문단 서식을 고치고 HWP 또는 HWPX 로 저장" },
+      { icon: "📄", title: "문서 열기", desc: ".hwp(5.0) · .hwpx 문서, .hml 일부도" },
+      { icon: "✍️", title: "편집 · 저장", desc: "글자 · 문단 서식을 고치고 .hwp 또는 .hwpx 로 저장" },
       { icon: "📊", title: "표 · 그림 · 차트", desc: "표 나누기 · 셀 편집, 그림 · 차트 · 수식 표시" },
       { icon: "📑", title: "쪽 설정", desc: "다단 · 머리말/꼬리말 · 바탕쪽 · 각주 · 쪽 번호" },
       { icon: "🔍", title: "찾기 · 바꾸기", desc: "찾기, 찾아 바꾸기, 찾아가기(쪽 이동)" },
-      { icon: "🖨️", title: "PDF · 인쇄", desc: "PDF 로 저장 · 인쇄, HTML · Word(.doc) 로 내보내기" },
+      { icon: "🖨️", title: "PDF · 인쇄", desc: "PDF 로 저장 · 인쇄, .html · .doc 로 내보내기" },
       { icon: "🆚", title: "문서 비교", desc: "두 문서의 다른 부분을 한눈에" },
-      { icon: "🖱️", title: "두 번 눌러 열기", desc: "한컴오피스가 없는 PC 에서는 .hwp 를 두 번 누르면 바로 열려요" },
+      { icon: "🖱️", title: "두 번 눌러 열기", desc: "연결된 프로그램이 없는 PC 에서는 .hwp 를 두 번 누르면 바로 열려요" },
     ],
     steps: [
       { title: "문서 열기", desc: ".hwp · .hwpx 파일에서 오른쪽 클릭 → '모찌한글로 열기', 또는 [파일 → 열기]." },
-      { title: "고치기", desc: "한글처럼 글자를 고치고, 위쪽 서식 막대에서 글꼴 · 크기 · 정렬을 바꿔요." },
-      { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. HWP 형식 · HWPX 형식 · PDF 로 저장할 수 있어요." },
+      { title: "고치기", desc: "글자를 고치고, 위쪽 서식 막대에서 글꼴 · 크기 · 정렬을 바꿔요." },
+      { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. .hwp · .hwpx · PDF 로 저장할 수 있어요." },
     ],
-    formats: ["HWP", "HWPX", "HML", "PDF 저장", "HTML", "DOC"],
+    formats: [".hwp", ".hwpx", ".hml", "PDF 저장", ".html", ".doc"],
   },
   cell: {
-    headline: "엑셀 없이도 엑셀 파일을",
-    similar: "마이크로소프트 엑셀 대체",
-    intro: "엑셀이 없는 PC에서도 .xlsx 파일을 열고, 고치고, 다시 엑셀 파일로 저장해요. 버튼 배치와 함수가 엑셀과 비슷해서 바로 쓸 수 있어요.",
+    headline: "표 계산 문서를 열고 고치기",
+    intro: ".xlsx 파일을 열고, 고치고, 같은 형식으로 저장해요. 많이 쓰는 버튼과 함수를 갖춰 바로 쓸 수 있어요.",
     shots: [
-      { src: "/img/shots/cell-home.png", title: "익숙한 화면", desc: "홈 · 삽입 · 수식 · 데이터 · 보기 탭과 묶음 순서가 엑셀과 비슷해요. 조건부 서식과 드롭다운 목록도 보여요." },
-      { src: "/img/shots/cell-formula.png", title: "함수 500여 개", desc: "SUMIFS · VLOOKUP · XLOOKUP · FILTER 같은 함수를 엑셀과 같은 이름으로 써요." },
+      { src: "/img/shots/cell-home.png", title: "익숙한 화면", desc: "홈 · 삽입 · 수식 · 데이터 · 보기 탭으로 나뉘어 있어요. 조건부 서식과 드롭다운 목록도 보여요." },
+      { src: "/img/shots/cell-formula.png", title: "함수 500여 개", desc: "SUMIFS · VLOOKUP · XLOOKUP · FILTER 같은 함수를 그대로 써요." },
     ],
     features: [
-      { icon: "📂", title: "엑셀 파일 그대로", desc: ".xlsx · .xlsm · .csv 열기, .xlsx로 저장. 다시 엑셀에서 열어도 돼요" },
+      { icon: "📂", title: ".xlsx 파일 그대로", desc: ".xlsx · .xlsm · .csv 열기, .xlsx로 저장. 다른 표 계산 프로그램에서도 열 수 있어요" },
       { icon: "🧮", title: "함수와 수식", desc: "자동 합계 · 함수 목록 · 동적 배열 수식까지" },
       { icon: "🔽", title: "정렬 · 필터", desc: "정렬, 필터, 중복 제거, 텍스트 나누기, 데이터 유효성 검사" },
       { icon: "🧷", title: "원본 보존", desc: "차트 · 그림 · 피벗 · 매크로는 화면에 안 보여도 저장할 때 지워지지 않아요" },
       { icon: "🖨️", title: "인쇄", desc: "가로 · 세로, 종이 너비에 맞춰 줄이기, 선택한 부분만" },
-      { icon: "🖱️", title: "두 번 눌러 열기", desc: "엑셀이 없는 PC에서는 .xlsx 를 두 번 누르면 바로 열려요. 파일은 내 PC 안에서만 열려요" },
+      { icon: "🖱️", title: "두 번 눌러 열기", desc: "연결된 프로그램이 없는 PC에서는 .xlsx 를 두 번 누르면 바로 열려요. 파일은 내 PC 안에서만 열려요" },
     ],
     steps: [
-      { title: "열기", desc: ".xlsx 파일에서 오른쪽 클릭 → '모찌셀로 열기', 또는 [파일 → 열기]. 엑셀이 없는 PC에서는 두 번 누르면 바로 열려요." },
-      { title: "고치기", desc: "엑셀처럼 칸을 눌러 입력하고, = 를 넣어 수식을 쓰세요." },
+      { title: "열기", desc: ".xlsx 파일에서 오른쪽 클릭 → '모찌셀로 열기', 또는 [파일 → 열기]. 연결된 프로그램이 없는 PC에서는 두 번 누르면 바로 열려요." },
+      { title: "고치기", desc: "칸을 눌러 입력하고, = 를 넣어 수식을 쓰세요." },
       { title: "저장", desc: "Ctrl+S 를 누르면 열었던 파일에 그대로 저장돼요. 원본을 남기려면 [다른 이름으로 저장]을 쓰세요." },
     ],
-    formats: ["XLSX", "XLSM", "CSV"],
+    formats: [".xlsx", ".xlsm", ".csv"],
   },
   remote: {
     headline: "여러 PC를 한 화면에서",

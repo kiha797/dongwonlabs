@@ -149,11 +149,11 @@ async function seed(env: Env) {
       env.DB.prepare(ins).bind("pdf", "모찌PDF", 2, "released", "1.0.0", "#e2352b", "PDF 변환 · 합치기 · 나누기 · 용량 줄이기",
         "합치기 · 나누기 · 페이지 회전/삭제/순서 바꾸기 · 이미지→PDF · PDF→이미지 · 용량 줄이기 · 암호 걸기/풀기.",
         ""),
-      env.DB.prepare(ins).bind("zip", "모찌압축", 3, "released", "1.0.0", "#f28a00", "암호 압축까지 되는 무료 압축 프로그램",
+      env.DB.prepare(ins).bind("zip", "모찌압축", 3, "released", "1.0.0", "#f28a00", "암호 압축까지 되는 압축 프로그램",
         "ZIP · 7Z 압축하기/풀기 · TAR 풀기 · 암호(AES-256) · 한글 이름 깨진 ZIP 복구 · 마우스 오른쪽 메뉴로 바로 풀기.",
         ""),
-      env.DB.prepare(ins).bind("hwp", "모찌한글", 4, "released", "1.3.0", "#3f7cf4", "한글(HWP) 문서를 무료로",
-        "한컴오피스 없이 .hwp · .hwpx 열기 · 편집 · 저장. 표 · 그림 · 수식 · 머리말/꼬리말, PDF 저장.",
+      env.DB.prepare(ins).bind("hwp", "모찌한글", 4, "released", "1.3.0", "#3f7cf4", "문서(.hwp · .hwpx) 열고 고치기",
+        ".hwp · .hwpx 문서 열기 · 편집 · 저장. 표 · 그림 · 수식 · 머리말/꼬리말, PDF 저장.",
         ""),
     ]);
   }
@@ -162,8 +162,8 @@ async function seed(env: Env) {
     .bind("remote", "모찌리모트", 5, "released", "", "#2f7f9e", "여러 PC 화면을 한눈에 보고 조작",
       "등록한 PC 화면을 관제창에 모아 보고, 허용된 PC는 마우스와 키보드로 조작해요.").run();
   await env.DB.prepare("INSERT OR IGNORE INTO products (slug, name, sort, status, version, color, tagline, description) VALUES (?,?,?,?,?,?,?,?)")
-    .bind("cell", "모찌셀", 4, "released", "1.0.0", "#12805c", "엑셀 없이 엑셀 파일 열고 고치기",
-      ".xlsx 파일을 엑셀과 비슷한 화면에서 열고, 수식을 쓰고, 그대로 저장해요. 파일은 내 PC 안에서만 열려요.").run();
+    .bind("cell", "모찌셀", 4, "released", "1.0.0", "#12805c", "표 계산 문서(.xlsx) 열고 고치기",
+      ".xlsx 파일을 열고, 수식을 쓰고, 그대로 저장해요. 파일은 내 PC 안에서만 열려요.").run();
   // (동원LABS) 광고를 쓰지 않으므로 예시 광고를 넣지 않는다
 }
 

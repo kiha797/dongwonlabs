@@ -63,11 +63,11 @@ Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 ; 한컴오피스가 없는 PC 에서는 .hwp · .hwpx 를 두 번 누르면 모찌한글로 열리게 (한컴오피스가 있으면 그대로 둔다)
 Root: HKA; Subkey: "Software\Classes\.hwp"; ValueType: string; ValueName: ""; ValueData: "MochiHwp_hwp"; Flags: uninsdeletevalue; Check: NoOtherHwpApp('.hwp')
-Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp"; ValueType: string; ValueName: ""; ValueData: "한글 문서"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp"; ValueType: string; ValueName: ""; ValueData: "HWP 문서"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\.hwpx"; ValueType: string; ValueName: ""; ValueData: "MochiHwp_hwpx"; Flags: uninsdeletevalue; Check: NoOtherHwpApp('.hwpx')
-Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx"; ValueType: string; ValueName: ""; ValueData: "한글 문서 (HWPX)"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx"; ValueType: string; ValueName: ""; ValueData: "HWPX 문서"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
