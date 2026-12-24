@@ -77,3 +77,8 @@ dialog .b button.p { background: var(--g); border-color: var(--g); color: #fff; 
 .colors { width: 236px; padding: 9px; display: grid; gap: 6px; } .colors .none { border: 1px solid var(--line); height: 26px; border-radius: 4px; }
 .colors .g { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; } .colors .sw { height: 19px; border: 1px solid #0003; padding: 0; } .colors .sw:hover { outline: 2px solid #f0a020; }
 .syms { width: 322px; display: grid; grid-template-columns: repeat(10, 1fr); } .syms button { height: 30px; font-size: 15px; border-radius: 4px; }
+
+/* 동원 WORKS 첨부파일 미리보기: 표만 보인다 */
+.view #top, .view #ribbon { display: none; }
+/* 설치 프로그램: 오른쪽 위는 로그인 단추 자리 */
+.desk #brand { display: none; }

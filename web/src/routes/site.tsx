@@ -1,7 +1,7 @@
 // 사용자 사이트 - 홈, 제품, 요금제, 로그인/회원가입, 마이페이지, 구독 결제, PC 로그인 승인
 import { Hono } from "hono";
 import { randomToken, safeNext, saveSession, sha256 } from "../auth";
-import { exchange, fileOf, newState, sendFile, upsertUser, WORKS } from "../works";
+import { exchange, fileOf, newState, redeem, sendFile, upsertUser, WORKS } from "../works";
 import { activeDevices, now, type DeviceCode, type Product, LINKS } from "../db";
 import { type AppEnv, type C, flashRedirect, form, pageCtx } from "../ctx";
 import * as V from "../views/pages";
@@ -20,14 +20,9 @@ site.get("/", async (c) => {
   return c.html(<V.Home c={pageCtx(c)} products={products} />);
 });
 
-// 모찌한글 웹(/hwp/)이 묻는 로그인 · 유료 여부 (홈페이지 로그인을 그대로 씀)
-site.get("/hwp-me", (c) => {
-  const u = c.get("user");
-  return c.json({ logged_in: !!u, name: u ? (u.name || u.email.split("@")[0]) : "", premium: false },
-    200, { "Cache-Control": "no-store" });
-});
-site.get("/hwp", (c) => c.redirect("/hwp/", 301));
-site.get("/cell", (c) => c.redirect("/cell/", 301));
+// 웹 버전은 여기서 제공하지 않는다 (동원 WORKS 첨부파일 미리보기로만 쓴다). 옛 주소는 설치 프로그램 소개로 보낸다
+for (const slug of ["hwp", "cell"]) for (const p of [`/${slug}`, `/${slug}/*`]) site.get(p, (c) => c.redirect(`/products/${slug}`));
+site.get("/guide", (c) => c.html(<V.Guide c={pageCtx(c)} />));
 
 site.get("/products/:slug", async (c) => {
   const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ?").bind(c.req.param("slug")).first<Product>();
@@ -62,6 +57,20 @@ site.get("/login", async (c) => {
   const s = { ...c.get("session"), oauth_state: newState(), next: next.startsWith("/login") || next.startsWith("/\\") ? "/" : next };
   await saveSession(c, s);
   return c.redirect(`${WORKS}/?labs_sso=1&state=${s.oauth_state}`);
+});
+
+/** 동원 WORKS 프로그램 · 앱에서 넘어올 때: 이 브라우저에는 WORKS 로그인이 없으므로 60초짜리 1회용 표로 확인한다 */
+site.get("/auth/works", async (c) => {
+  const next = safeNext(c.req.query("next"), "/"), ticket = c.req.query("ticket") || "";
+  // 표를 못 쓰면 원래 가려던 곳으로 (로그인이 없거나 끝났으면 거기서 로그인으로 보낸다)
+  const go = () => c.redirect(next);
+  // 다른 웹사이트가 만든 링크로는 로그인시키지 않는다 (프로그램이 브라우저를 열면 none)
+  if (!["none", "same-site", "same-origin"].includes(c.req.header("Sec-Fetch-Site") || "") || !/^[a-f0-9]{64}$/.test(ticket)) return go();
+  const r = await redeem(c.env, ticket);
+  if (!r.user || !r.sessionRef) return go();
+  const user = await upsertUser(c.env, r.user);
+  await saveSession(c, { uid: user.id, ref: r.sessionRef, chk: Date.now(), csrf: randomToken(18), exp: Date.now() + 30 * 86400_000 });
+  return go();
 });
 
 site.get("/auth/callback", async (c) => {

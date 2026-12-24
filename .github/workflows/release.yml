@@ -1,5 +1,5 @@
 # 동원LABS 설치파일 자동 만들기 + 자동 업데이트 배포
-# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌한글 설치파일(Setup.exe)을 만들고
+# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌한글 · 모찌셀 설치파일(Setup.exe)을 만들고
 # 동원LABS(labs.ipharmkorea.com) 보관함에 올립니다. 이 저장소는 공개이므로 설치파일을 여기(Releases · Artifacts)에 올리지 않습니다.
 #
 # 언제 실행되나요?
@@ -15,7 +15,7 @@ on:
         required: false
         default: ""
   push:
-    branches: [main]
+    branches: [main, "try/**"]          # try/… 는 만들어 보기만 한다 (올리지도, 새 버전으로 바꾸지도 않음)
     paths:
       - "mochi_*/**"
       - "shared/**"
@@ -41,6 +41,7 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       py: ${{ steps.plan.outputs.py }}
       hwp: ${{ steps.plan.outputs.hwp }}
+      cell: ${{ steps.plan.outputs.cell }}
       any: ${{ steps.plan.outputs.any }}
       files: ${{ steps.plan.outputs.files }}
     steps:
@@ -139,6 +140,7 @@ jobs:
           Get-ChildItem installer_output
 
       - name: 동원LABS 보관함에 올리기 (로그인한 직원만 받을 수 있음)
+        if: github.ref_name == 'main'
         env:
           RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
         working-directory: .
@@ -246,6 +248,7 @@ jobs:
           ls -la ../../MochiHwp_Web.zip
 
       - name: 동원LABS 보관함에 올리기 (모찌한글 웹)
+        if: github.ref_name == 'main'
         env:
           RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
         run: |
@@ -315,6 +318,7 @@ jobs:
           Get-ChildItem installer_output
 
       - name: 동원LABS 보관함에 올리기 (로그인한 직원만 받을 수 있음)
+        if: github.ref_name == 'main'
         env:
           RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
         working-directory: .
@@ -322,11 +326,108 @@ jobs:
           curl.exe -sS --fail-with-body --retry 3 --retry-all-errors -A "dongwonlabs-build" -H "Authorization: Bearer $env:RELEASE_KEY" -T "mochi_hwp/installer_output/MochiHwp_Setup.exe" "$env:LABS/api/release/${{ needs.version.outputs.version }}/MochiHwp_Setup.exe"
           if ($LASTEXITCODE -ne 0) { throw "올리기 실패" }
 
+  # 모찌셀: 화면(mochi_cell/app)을 만들어 데스크톱 앱(exe)과 설치파일로 묶는다
+  cell:
+    name: 모찌셀
+    needs: version
+    if: needs.version.outputs.cell == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: 화면 만들기
+        working-directory: mochi_cell/app
+        env:
+          CELL_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm ci 실패" }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw "화면 만들기 실패" }
+
+      - name: 데스크톱 앱 소스 모으기 (이름 · 아이콘 · 로그인 · 업데이트)
+        run: |
+          python -m pip install -q Pillow openpyxl
+          python -X utf8 mochi_cell/prepare.py ${{ needs.version.outputs.version }}
+          if ($LASTEXITCODE -ne 0) { throw "소스 모으기 실패" }
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: 데스크톱 앱(exe) 만들기
+        working-directory: mochi_cell/build/desk
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cmd /c "cargo build --release > build.log 2>&1"
+          $code = $LASTEXITCODE
+          Get-Content build.log -Tail 60
+          if ($code -ne 0) {
+            $t = (Get-Content build.log -Tail 40) -join ' '
+            Write-Output "::error title=tauri::$t"
+            exit 1
+          }
+
+      - name: 설치할 파일 모으기
+        run: |
+          $dist = "mochi_cell/dist"
+          New-Item -ItemType Directory -Force "$dist/licenses" | Out-Null
+          Copy-Item "mochi_cell/build/desk/target/release/MochiCell.exe" "$dist/MochiCell.exe"
+          Copy-Item "mochi_cell/build/desk/icons/icon.ico" "$dist/cell.ico"
+          Copy-Item "mochi_cell/app/dist/licenses.txt" "$dist/licenses/THIRD_PARTY_LICENSES.txt"
+          if ((Get-Item "$dist/licenses/THIRD_PARTY_LICENSES.txt").Length -lt 10000) { throw "라이선스 목록이 너무 짧아요" }
+          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile "$dist/MicrosoftEdgeWebview2Setup.exe"
+          Get-ChildItem $dist -Recurse | Select-Object FullName, Length
+
+      - name: 실행 점검 (실제 창에서 열기 → 고치기 → 저장)
+        run: |
+          python -X utf8 -c "import openpyxl; w=openpyxl.Workbook(); s=w.active; s['A1']=1; s['A2']='점검'; s['A3']='=A1*2'; w.save('점검 파일.xlsx')"
+          $p = Start-Process -FilePath "mochi_cell/dist/MochiCell.exe" -ArgumentList '--selftest', '"점검 파일.xlsx"' -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "모찌셀 실행 점검이 2분 안에 끝나지 않았어요" }
+          if (Test-Path selftest.log) { Write-Output "::error title=selftest::$(Get-Content selftest.log -Raw -Encoding utf8)" }
+          if ($p.ExitCode -ne 0) { throw "모찌셀 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
+          python -X utf8 -c "import openpyxl; s=openpyxl.load_workbook('점검 파일.xlsx').active; assert (s['A1'].value,s['A2'].value,s['A3'].value)==(12345,'점검','=A1*2'), [c.value for c in s['A']]; v=openpyxl.load_workbook('점검 파일.xlsx',data_only=True).active['A3'].value; assert v==24690, v; print('저장된 내용 확인')"
+          if ($LASTEXITCODE -ne 0) { throw "저장된 파일의 내용이 달라요" }
+
+      - name: Inno Setup 준비
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+
+      - name: 설치파일(Setup.exe) 만들기
+        working-directory: mochi_cell
+        run: |
+          $out = & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ needs.version.outputs.version }}" installer.iss 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { $t = $out.Substring([Math]::Max(0, $out.Length - 1800)) -replace "`r?`n", " | "; Write-Host "::error title=installer::$t"; exit 1 }
+          Get-ChildItem installer_output
+
+      - name: 동원LABS 보관함에 올리기 (로그인한 직원만 받을 수 있음)
+        if: github.ref_name == 'main'
+        env:
+          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
+        working-directory: .
+        run: |
+          curl.exe -sS --fail-with-body --retry 3 --retry-all-errors -A "dongwonlabs-build" -H "Authorization: Bearer $env:RELEASE_KEY" -T "mochi_cell/installer_output/MochiCell_Setup.exe" "$env:LABS/api/release/${{ needs.version.outputs.version }}/MochiCell_Setup.exe"
+          if ($LASTEXITCODE -ne 0) { throw "올리기 실패" }
+
   release:
     name: 새 버전으로 바꾸기
-    needs: [version, build, hwp, hwp-web]
+    needs: [version, build, hwp, hwp-web, cell]
     # 안 만든 프로그램은 건너뛰고, 만든 것 중 하나라도 실패하면 바꾸지 않는다
-    if: ${{ !failure() && !cancelled() && needs.version.outputs.any == 'true' }}
+    if: ${{ !failure() && !cancelled() && needs.version.outputs.any == 'true' && github.ref_name == 'main' }}
     runs-on: ubuntu-latest
     steps:
       - name: 동원LABS 에 새 버전 알리기

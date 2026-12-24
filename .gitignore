@@ -9,9 +9,9 @@ Thumbs.db
 web/node_modules/
 web/.wrangler/
 # 모찌한글 웹 (배포할 때 최신 릴리스에서 받아 옴)
-web/public/hwp/
-# 모찌셀 (배포.py 가 mochi_cell/app 에서 만든다)
-web/public/cell/
+web/.hwp/
+# 첨부파일 보기 화면 (배포.py 가 mochi_cell/app · mochi_hwp/view 에서 만든다)
+web/public/viewer/
 mochi_cell/app/dist/
 web/.dev.vars
 

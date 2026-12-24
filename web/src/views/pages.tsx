@@ -19,7 +19,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
         <div>
           <span class="badge">직원 전용 · Windows · 자동 업데이트</span>
           <h1>일 잘하는 PC 도구,<br /><em>한곳에서 받으세요.</em></h1>
-          <p>캡처 · PDF · 압축 · 한글 문서에 원격 관제까지.<br />설치한 뒤 프로그램에서 로그인하면 새 버전이 자동으로 설치됩니다.</p>
+          <p>엑셀 · 한글 · PDF 문서부터 캡처 · 압축 · 원격 관제까지.<br />설치한 뒤 프로그램에서 로그인하면 새 버전이 자동으로 설치됩니다.</p>
           <a class="btn btn-pink btn-lg" href="#products">제품 둘러보기</a>
         </div>
         <div class="app-bento">
@@ -47,8 +47,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
                   <a class="btn btn-sm btn-ghost" href={`/products/${p.slug}`}>자세히</a></>
               ) : p.status === "released" ? (
                 <><a class="btn btn-pink btn-sm" href={`/download/${p.slug}`}>다운로드</a>
-                  <a class="btn btn-sm btn-ghost" href={`/products/${p.slug}`}>자세히</a>
-                  {p.slug === "hwp" && <a class="btn btn-sm btn-ghost" href="/hwp/">📱 웹에서 열기</a>}</>
+                  <a class="btn btn-sm btn-ghost" href={`/products/${p.slug}`}>자세히</a></>
               ) : <a class="btn btn-sm" href={`/products/${p.slug}`}>출시 알림 받기</a>}
             </div>
           ))}
@@ -84,12 +83,12 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
             <p>{info?.intro || p.tagline}</p>
             {released && LINKS[p.slug] ? (
               <><a class="btn btn-pink btn-lg" href={LINKS[p.slug]} target="_blank" rel="noopener">{p.name} 열기</a>
-                <p class="small muted" style="margin-top:12px">{p.slug === "remote" ? "브라우저에서 바로 열려요 · 지정된 관제자만 들어갈 수 있어요" : "설치 없이 바로 열려요 · 파일은 서버로 올라가지 않고 내 PC 안에서만 열려요"}</p></>
+                <p class="small muted" style="margin-top:12px">브라우저에서 바로 열려요 · 지정된 관제자만 들어갈 수 있어요</p></>
             ) : released ? (
               <><a class="btn btn-pink btn-lg" href={`/download/${p.slug}`}>다운로드 (v{p.version})</a>
-                {p.slug === "hwp" && <a class="btn btn-lg btn-ghost" href="/hwp/" style="margin-left:8px">📱 핸드폰 · 브라우저에서 바로 열기</a>}
+                <a class="btn btn-lg btn-ghost" href="/guide" style="margin-left:8px">설치 안내</a>
                 <p class="small muted" style="margin-top:12px">Windows 10 / 11 · 새 버전은 자동으로 업데이트돼요</p>
-                {p.slug === "hwp" && <p class="small muted">설치 없이 아이폰 · 안드로이드 · 맥에서도 열 수 있어요. 문서는 서버로 올라가지 않고 내 기기 안에서만 열려요.</p>}</>
+                {(p.slug === "hwp" || p.slug === "cell") && <p class="small muted">동원 WORKS 메일 · 대화 · 공지의 첨부파일은 설치하지 않아도 WORKS에서 바로 볼 수 있어요.</p>}</>
             ) : <span class="badge badge-gray" style="font-size:15px;padding:8px 16px">🛠 열심히 만드는 중이에요</span>}
           </div>
           {info?.shots[0] ? (
@@ -159,6 +158,30 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
   );
 };
 
+const GUIDE: [string, string][] = [
+  ["내려받기", "위쪽 [프로그램]에서 쓸 프로그램을 고르고 [다운로드]를 누르세요. 받은 파일은 보통 다운로드 폴더에 있어요."],
+  ["설치하기", "받은 파일을 두 번 누르고 [다음]을 따라가세요. Windows 확인 창이 뜨면 이 사이트에서 받은 파일이 맞는지 보고 [추가 정보] → [실행]을 누르세요."],
+  ["로그인하기", "프로그램 오른쪽 위 [로그인]을 누르면 브라우저가 열려요. 화면의 코드가 같은지 보고 [연결 승인]을 누르면 끝이에요."],
+  ["업데이트", "로그인해 두면 새 버전이 나올 때 자동으로 설치돼요. 저장하지 않은 문서가 있으면 저장할 때까지 기다려요."],
+];
+export const Guide = ({ c }: { c: PageCtx }) => (
+  <Layout c={c} title="설치 안내">
+    <section class="section">
+      <div class="container">
+        <h2>설치 안내</h2>
+        <p class="lead">모든 프로그램의 설치 방법이 같아요. Windows 10 · 11에서 쓸 수 있어요.</p>
+        <div class="steps steps-4">
+          {GUIDE.map(([title, desc], i) => <div class="step"><div class="step-no">{i + 1}</div><b>{title}</b><span>{desc}</span></div>)}
+        </div>
+        <div class="panel guide-note">
+          <p><b>백신이 막을 때</b><br />백신을 끄거나 예외로 등록하지 말고 전산관리자에게 알려 주세요.</p>
+          <p><b>PC를 바꿨을 때</b><br />한 계정으로 {c.s.device_limit}대까지 쓸 수 있어요. 쓰지 않는 PC는 <a href="/mypage">내 PC</a>에서 해제하세요.</p>
+        </div>
+      </div>
+    </section>
+  </Layout>
+);
+
 export const SignedOut = ({ c, msg }: { c: PageCtx; msg?: string }) => (
   <Layout c={c} title="로그인">
     <div class="auth container">
@@ -173,7 +196,7 @@ export const SignedOut = ({ c, msg }: { c: PageCtx; msg?: string }) => (
 export const MyPage = ({ c, user, devices }: { c: PageCtx; user: User; devices: Device[] }) => (
   <Layout c={c} title="마이페이지">
     <div class="page container">
-      <h1>{displayName(user)} 님</h1>
+      <h1>{displayName(user)} 님의 PC</h1>
       <p class="muted">동원 WORKS 아이디 {user.email} · 이름과 비밀번호는 동원 WORKS에서 바꿀 수 있습니다.</p>
       <div class="panel">
         <h2>💻 내 PC <Badge>{new Set(devices.map((d) => d.device_id)).size} / {c.s.device_limit}대</Badge></h2>

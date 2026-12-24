@@ -314,3 +314,42 @@ img { max-width: 100%; }
 .bento span { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
 .bento:nth-child(1), .bento:nth-child(4), .bento:nth-child(5) { grid-column: span 2; }
 @media (max-width: 860px) { .app-bento { grid-template-columns: 1fr 1fr; } .bento:nth-child(n) { grid-column: auto; } }
+
+/* ---------- 상단 메뉴 (동원LABS) ---------- */
+.nav { align-items: center; gap: 6px; justify-content: flex-start; margin-left: 28px; }
+.nav > a, .nav summary { padding: 8px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.nav > a:hover, .nav summary:hover, .mega[open] > summary { background: var(--brand-soft); color: var(--brand); }
+.nav .on { color: var(--brand); }
+.nav i { font-style: normal; font-size: 11px; opacity: .65; }
+.nav a:focus-visible, .nav summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mega { position: relative; }
+.mega > summary { list-style: none; }
+.mega > summary::-webkit-details-marker { display: none; }
+.mega-menu { position: absolute; left: 0; top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; width: 560px; padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.mega-menu b { display: block; padding: 0 10px 6px; font-size: 12.5px; color: var(--ink-3); }
+.mega-menu a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; }
+.mega-menu a:hover, .mega-menu a.on { background: var(--brand-soft); }
+.mega-menu img { width: 38px; height: 38px; border-radius: 10px; flex: none; }
+.mega-menu strong, .mega-menu small { display: block; line-height: 1.4; }
+.mega-menu strong { color: var(--ink); font-size: 15px; }
+.mega-menu small { color: var(--ink-2); font-weight: 500; font-size: 12.5px; }
+.only-narrow { display: none !important; }
+.steps-4 { grid-template-columns: repeat(4, 1fr); }
+.guide-note { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; text-align: left; }
+.guide-note p { margin: 0; color: var(--ink-2); }
+.guide-note b { color: var(--ink); }
+.guide-note a { color: var(--brand); font-weight: 700; }
+@media (max-width: 860px) {
+  .nav { display: flex; margin-left: 0; justify-content: flex-end; gap: 0; }
+  .nav > a:not([href="/guide"]) { display: none; }
+  .nav > a, .nav summary { padding: 8px 8px; font-size: 14px; }
+  .mega { position: static; }
+  .mega-menu { left: 12px; right: 12px; top: 62px; width: auto; grid-template-columns: 1fr; }
+  .only-narrow { display: block !important; }
+  .logo small { display: none; }
+  .steps-4, .guide-note { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .nav > a[href="/guide"] { display: none; }
+  .nav { flex: none; }
+}

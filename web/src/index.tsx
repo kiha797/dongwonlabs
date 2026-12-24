@@ -28,7 +28,7 @@ app.use("*", async (c, next) => {
   const session = await loadSession(c);
   c.set("session", session);
   const post = c.req.method === "POST", path = c.req.path;
-  const open = path === "/login" || path === "/auth/callback";
+  const open = path === "/login" || path === "/auth/callback" || path === "/auth/works";
   let user = session.uid && session.ref ? await getUser(c.env, session.uid) : null;
   if (user && user.status !== "active") user = null;
   // DW웍스 로그인이 살아 있는지 5분마다(저장·다운로드는 매번) 다시 확인한다
@@ -45,7 +45,7 @@ app.use("*", async (c, next) => {
   c.set("user", user);
   c.set("premium", true);   // 직원용: 모든 기능 사용 (예전 화면 코드와 맞추기 위한 값)
   if (!user && !open) {
-    if (post || path === "/hwp-me") return c.text("동원 WORKS 로그인이 필요합니다.", 401);
+    if (post) return c.text("동원 WORKS 로그인이 필요합니다.", 401);
     const u = new URL(c.req.url);
     return c.redirect(`/login?next=${encodeURIComponent(u.pathname + u.search)}`);
   }
@@ -56,14 +56,6 @@ app.use("*", async (c, next) => {
       return c.html(<ErrorPage c={pageCtx(c)} code={400} msg="보안 토큰이 만료되었습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요." />, 400);
   }
   await next();
-});
-
-// 모찌한글 웹 · 모찌셀: 로그인한 직원에게만 파일을 보낸다
-app.on("GET", ["/hwp/*", "/cell/*"], async (c) => {
-  const r = await c.env.ASSETS.fetch(c.req.raw);
-  const out = new Response(r.body, r);
-  out.headers.set("Cache-Control", "private, no-cache");
-  return out;
 });
 
 app.route("/", apiRoutes);

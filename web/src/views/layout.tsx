@@ -41,6 +41,13 @@ const Head = ({ title }: { title: string }) => (
   </head>
 );
 
+/** 상단 메뉴 「프로그램」: 하는 일별로 묶는다 */
+const PROGRAMS: [string, [string, string, string][]][] = [
+  ["문서", [["cell", "모찌셀", "엑셀 파일 열기 · 고치기"], ["hwp", "모찌한글", "한글 문서 열기 · 고치기"], ["pdf", "모찌PDF", "합치기 · 나누기 · 변환"]]],
+  ["업무 도구", [["capture", "모찌캡처", "화면 캡처 · 편집"], ["zip", "모찌압축", "압축하기 · 풀기"], ["remote", "모찌리모트", "여러 PC 원격 관제"]]],
+];
+const MENU_JS = `(()=>{const all=()=>[...document.querySelectorAll('.header details[open]')];addEventListener('click',e=>all().forEach(d=>{if(!d.contains(e.target))d.open=false}));addEventListener('keydown',e=>{if(e.key==='Escape')all().forEach(d=>{d.open=false;d.querySelector('summary').focus()})})})()`;
+
 export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: string; children: Child; head?: Child }) => (
   <html lang="ko">
     <Head title={title ? `${title} - ${BRAND.name}` : `${BRAND.name} - ${BRAND.slogan}`} />
@@ -51,17 +58,30 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
         <div class="container">
           <a class="logo" href="/"><img src="/img/favicon.svg" alt="" />{BRAND.name}<small>{BRAND.en}</small></a>
           <nav class="nav">
-            <a href="/#products">제품</a>
-            <a href="/products/capture">모찌캡처</a>
-            <a href="/hwp/">모찌한글 웹</a>
-            <a href="/cell/">모찌셀</a>
+            <details class="mega">
+              <summary class={c.path.startsWith("/products/") ? "on" : ""}>프로그램 <i>▾</i></summary>
+              <div class="mega-menu">
+                {PROGRAMS.map(([group, items]) => (
+                  <div>
+                    <b>{group}</b>
+                    {items.map(([slug, name, desc]) => (
+                      <a href={`/products/${slug}`} class={c.path === `/products/${slug}` ? "on" : ""}><img src={`/img/apps/${slug}.svg`} alt="" /><span><strong>{name}</strong><small>{desc}</small></span></a>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </details>
+            <a href="/guide" class={c.path === "/guide" ? "on" : ""}>설치 안내</a>
+            {c.me && <a href="/mypage" class={c.path === "/mypage" ? "on" : ""}>내 PC</a>}
+            <a class="nav-out" href="https://works.ipharmkorea.com/">동원 WORKS <i>↗</i></a>
           </nav>
           {c.me ? (
             <details class="dropdown">
               <summary class="btn btn-dark btn-sm">{displayName(c.me)} 님 ▾</summary>
               <div class="dropdown-menu">
-                <a href="/mypage">마이페이지</a>
-                <a href="https://works.ipharmkorea.com/">동원 WORKS</a>
+                <a href="/mypage">내 정보 · 내 PC</a>
+                <a class="only-narrow" href="/guide">설치 안내</a>
+                <a class="only-narrow" href="https://works.ipharmkorea.com/">동원 WORKS</a>
                 {c.me.role === "admin" && <a href="/admin">관리자 사이트</a>}
                 <form method="post" action="/logout"><Csrf c={c} /><button>로그아웃</button></form>
               </div>
@@ -85,6 +105,7 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
           <div><a href="/terms">이용약관</a><a href="/privacy"><b>개인정보처리방침</b></a></div>
         </div>
       </footer>
+      <script dangerouslySetInnerHTML={{ __html: MENU_JS }} />
     </body>
   </html>
 );

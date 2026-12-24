@@ -1,0 +1,59 @@
+/* 한글 문서에 자주 쓰는 글꼴 이름 → 함께 넣은 글꼴. PC에 그 글꼴이 있으면 그것을 먼저 쓴다 (rhwp 편집 화면의 글꼴 표에서 뽑음) */
+@font-face { font-family: "D2Coding"; src: local("D2Coding"), url("fonts/D2Coding-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HYGothic-Extra"; src: local("HYGothic-Extra"), url("fonts/NotoSansKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HYGraphic-Medium"; src: local("HYGraphic-Medium"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HYHeadLine M"; src: local("HYHeadLine M"), url("fonts/NotoSansKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HYHeadLine Medium"; src: local("HYHeadLine Medium"), url("fonts/NotoSansKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HYMyeongJo-Extra"; src: local("HYMyeongJo-Extra"), url("fonts/NotoSerifKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HY견고딕"; src: local("HY견고딕"), url("fonts/NotoSansKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HY견명조"; src: local("HY견명조"), url("fonts/NotoSerifKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HY그래픽"; src: local("HY그래픽"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HY그래픽M"; src: local("HY그래픽M"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HY신명조"; src: local("HY신명조"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HY중고딕"; src: local("HY중고딕"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HY헤드라인M"; src: local("HY헤드라인M"), url("fonts/NotoSansKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Haansoft Dotum"; src: local("Haansoft Dotum"), url("fonts/NotoSansKR-ExtraLight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Latin Modern Math"; src: local("Latin Modern Math"), url("fonts/LatinModernMath-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Malgun Gothic"; src: local("Malgun Gothic"), url("fonts/Pretendard-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "NanumGothic"; src: local("NanumGothic"), url("fonts/NanumGothic-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Noto Sans KR"; src: local("Noto Sans KR"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Noto Sans KR ExtraLight"; src: local("Noto Sans KR ExtraLight"), url("fonts/NotoSansKR-ExtraLight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Noto Serif KR"; src: local("Noto Serif KR"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Palatino Linotype"; src: local("Palatino Linotype"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard"; src: local("Pretendard"), url("fonts/Pretendard-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard Black"; src: local("Pretendard Black"), url("fonts/Pretendard-Black.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard Bold"; src: local("Pretendard Bold"), url("fonts/Pretendard-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard ExtraBold"; src: local("Pretendard ExtraBold"), url("fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard ExtraLight"; src: local("Pretendard ExtraLight"), url("fonts/Pretendard-ExtraLight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard Light"; src: local("Pretendard Light"), url("fonts/Pretendard-Light.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard Medium"; src: local("Pretendard Medium"), url("fonts/Pretendard-Medium.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard SemiBold"; src: local("Pretendard SemiBold"), url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard Thin"; src: local("Pretendard Thin"), url("fonts/Pretendard-Thin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Source Han Serif K Old Hangul"; src: local("Source Han Serif K Old Hangul"), url("fonts/SourceHanSerifK-OldHangul-subset.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "SpoqaHanSans"; src: local("SpoqaHanSans"), url("fonts/SpoqaHanSans-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "고운돋움"; src: local("고운돋움"), url("fonts/GowunDodum-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "고운바탕"; src: local("고운바탕"), url("fonts/GowunBatang-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "굴림"; src: local("굴림"), url("fonts/NotoSansKR-ExtraLight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "굴림체"; src: local("굴림체"), url("fonts/D2Coding-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "궁서"; src: local("궁서"), url("fonts/GowunBatang-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "궁서체"; src: local("궁서체"), url("fonts/GowunBatang-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "나눔고딕"; src: local("나눔고딕"), url("fonts/NanumGothic-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "나눔고딕_코딩"; src: local("나눔고딕_코딩"), url("fonts/NanumGothicCoding-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "나눔고딕코딩"; src: local("나눔고딕코딩"), url("fonts/NanumGothicCoding-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "나눔명조"; src: local("나눔명조"), url("fonts/NanumMyeongjo-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "돋움"; src: local("돋움"), url("fonts/NotoSansKR-ExtraLight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "돋움체"; src: local("돋움체"), url("fonts/NotoSansKR-ExtraLight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "맑은 고딕"; src: local("맑은 고딕"), url("fonts/Pretendard-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "바탕"; src: local("바탕"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "바탕체"; src: local("바탕체"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "새굴림"; src: local("새굴림"), url("fonts/NotoSansKR-ExtraLight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "새궁서"; src: local("새궁서"), url("fonts/GowunBatang-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "양재튼튼체B"; src: local("양재튼튼체B"), url("fonts/NotoSansKR-Bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "한양중고딕"; src: local("한양중고딕"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "함초롬바탕"; src: local("함초롬바탕"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HCR Batang"; src: local("HCR Batang"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "함초롬돋움"; src: local("함초롬돋움"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "HCR Dotum"; src: local("HCR Dotum"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "휴먼명조"; src: local("휴먼명조"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "한컴바탕"; src: local("한컴바탕"), url("fonts/NotoSerifKR-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "한컴돋움"; src: local("한컴돋움"), url("fonts/NotoSansKR-Regular.woff2") format("woff2"); font-display: swap; }

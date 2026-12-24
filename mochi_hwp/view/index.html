@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모찌한글 보기</title>
+<link rel="stylesheet" href="./fonts.css"><link rel="stylesheet" href="./view.css">
+</head>
+<body>
+<main id="pages" tabindex="0" aria-label="문서 내용"></main>
+<nav id="bar" aria-label="보기 도구" hidden>
+  <span id="no" role="status"></span>
+  <button id="out" aria-label="작게">−</button><button id="pct" title="너비에 맞춤"></button><button id="in" aria-label="크게">＋</button>
+</nav>
+<div id="busy"><i></i><span>문서를 여는 중입니다…</span></div>
+<script type="module" src="./view.js"></script>
+</body>
+</html>

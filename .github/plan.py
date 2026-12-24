@@ -10,7 +10,7 @@ PY = {
             "extra": "--collect-all pypdfium2 --collect-all pypdfium2_raw"},
     "zip": {"dir": "mochi_zip", "exe": "MochiZip", "name": "모찌압축", "extra": "--collect-submodules py7zr"},
 }
-ALL = set(PY) | {"hwp"}
+ALL = set(PY) | {"hwp", "cell"}
 
 
 def pick(files):
@@ -23,7 +23,11 @@ def pick(files):
         elif top == "shared":                       # 파이썬 프로그램 공통 코드
             apps |= set(PY)
         elif top == "artcraft_kit":
-            apps.add("hwp")
+            if "/icons/cell" not in f:
+                apps.add("hwp")
+            apps.add("cell")
+        elif f.startswith("mochi_hwp/view/"):       # 첨부파일 보기 화면: 홈페이지 배포(배포.py)에만 쓴다
+            continue
         elif top.startswith("mochi_") and top[6:] in ALL:
             apps.add(top[6:])
     return apps
@@ -55,9 +59,11 @@ def main():
     out = {
         "py": json.dumps([v for k, v in PY.items() if k in apps], ensure_ascii=False),
         "hwp": "true" if "hwp" in apps else "false",
+        "cell": "true" if "cell" in apps else "false",
         "any": "true" if apps else "false",
         "files": json.dumps([v["exe"] + "_Setup.exe" for k, v in PY.items() if k in apps]
-                            + (["MochiHwp_Setup.exe", "MochiHwp_Web.zip"] if "hwp" in apps else [])),
+                            + (["MochiHwp_Setup.exe", "MochiHwp_Web.zip"] if "hwp" in apps else [])
+                            + (["MochiCell_Setup.exe"] if "cell" in apps else [])),
     }
     print("만들 프로그램:", ", ".join(sorted(apps)) or "없음")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:

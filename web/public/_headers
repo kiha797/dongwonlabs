@@ -1,0 +1,6 @@
+# 첨부파일 보기 화면: 동원 WORKS 창 안에서만 열린다. 밖으로 아무 요청도 보내지 못한다.
+/viewer/*
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors https://works.ipharmkorea.com
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff

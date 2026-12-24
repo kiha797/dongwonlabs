@@ -1,11 +1,11 @@
-// 배포.py 가 실행: node fetch-hwp-web.mjs <MochiHwp_Web.zip> → web/public/hwp 에 푼다
+// 배포.py 가 실행: node fetch-hwp-web.mjs <MochiHwp_Web.zip> → web/.hwp 에 푼다 (배포.py 가 필요한 것만 골라 쓴다)
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(WEB, "public", "hwp");
+const OUT = join(WEB, ".hwp");
 
 if (process.env.MOZZI_SKIP_HWP === "1") {
   console.log("모찌한글 웹: 건너뜀 (MOZZI_SKIP_HWP=1)");
@@ -39,4 +39,4 @@ for (let n = 0; n < count; n++) {
   files++;
 }
 if (!existsSync(join(OUT, "index.html"))) { console.error("웹 버전에 index.html 이 없어요."); process.exit(1); }
-console.log(`모찌한글 웹 준비 완료: 파일 ${files}개 → web/public/hwp`);
+console.log(`모찌한글 웹 준비 완료: 파일 ${files}개 → web/.hwp`);

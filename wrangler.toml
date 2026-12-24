@@ -22,8 +22,7 @@ workers_dev = false
 [assets]
 directory = "./web/public"
 binding = "ASSETS"
-# 모찌한글 웹은 로그인 확인을 먼저 거친다
-run_worker_first = ["/hwp/*", "/cell/*"]
+# /viewer/ 는 동원 WORKS 첨부파일 미리보기 화면 (주소 규칙은 web/public/_headers)
 
 # 2차 도메인 연결 (ipharmkorea.com - 동원 회사 계정 dongwon4)
 [[routes]]

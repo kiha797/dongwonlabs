@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: #e9edf1; color: #1d2229; font: 13px "Malgun Gothic", "맑은 고딕", sans-serif; overflow: hidden; }
+#pages { height: 100%; overflow: auto; padding: 20px 20px 72px; outline: none; }
+.page { position: relative; margin: 0 auto 16px; background: #fff; box-shadow: 0 1px 2px #0002, 0 6px 20px #0f172a14; overflow: hidden; }
+.page svg { display: block; width: 100%; height: 100%; }
+#bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px 0 16px; border-radius: 20px; background: #1d2229; color: #fff; box-shadow: 0 8px 24px #0f172a40; }
+#no { min-width: 58px; font-variant-numeric: tabular-nums; }
+#bar button { min-width: 34px; height: 32px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+#bar button:hover { background: #ffffff26; }
+#bar button:focus-visible { outline: 2px solid #8ec9ff; }
+#pct { min-width: 54px; font-size: 13px !important; font-variant-numeric: tabular-nums; }
+#busy { position: fixed; inset: 0; display: flex; gap: 12px; align-items: center; justify-content: center; background: #e9edf1; font-size: 15px; }
+#busy i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #cbd5e1; border-top-color: #3f7cf4; animation: r .8s linear infinite; }
+@keyframes r { to { transform: rotate(1turn); } }
+@media (max-width: 640px) { #pages { padding: 8px 8px 72px; } }

@@ -114,6 +114,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
   },
   cell: {
     headline: "엑셀 없이도 엑셀 파일을",
+    similar: "마이크로소프트 엑셀 대체",
     intro: "엑셀이 없는 PC에서도 .xlsx 파일을 열고, 고치고, 다시 엑셀 파일로 저장해요. 버튼 배치와 함수가 엑셀과 비슷해서 바로 쓸 수 있어요.",
     shots: [
       { src: "/img/shots/cell-home.png", title: "익숙한 화면", desc: "홈 · 삽입 · 수식 · 데이터 · 보기 탭과 묶음 순서가 엑셀과 비슷해요. 조건부 서식과 드롭다운 목록도 보여요." },
@@ -125,10 +126,10 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "🔽", title: "정렬 · 필터", desc: "정렬, 필터, 중복 제거, 텍스트 나누기, 데이터 유효성 검사" },
       { icon: "🧷", title: "원본 보존", desc: "차트 · 그림 · 피벗 · 매크로는 화면에 안 보여도 저장할 때 지워지지 않아요" },
       { icon: "🖨️", title: "인쇄", desc: "가로 · 세로, 종이 너비에 맞춰 줄이기, 선택한 부분만" },
-      { icon: "🔒", title: "내 PC 안에서만", desc: "파일을 서버로 올리지 않아요" },
+      { icon: "🖱️", title: "두 번 눌러 열기", desc: "엑셀이 없는 PC에서는 .xlsx 를 두 번 누르면 바로 열려요. 파일은 내 PC 안에서만 열려요" },
     ],
     steps: [
-      { title: "열기", desc: "[모찌셀 열기]를 누르고 엑셀 파일을 화면에 끌어다 놓거나 [파일 → 열기]를 누르세요." },
+      { title: "열기", desc: ".xlsx 파일에서 오른쪽 클릭 → '모찌셀로 열기', 또는 [파일 → 열기]. 엑셀이 없는 PC에서는 두 번 누르면 바로 열려요." },
       { title: "고치기", desc: "엑셀처럼 칸을 눌러 입력하고, = 를 넣어 수식을 쓰세요." },
       { title: "저장", desc: "Ctrl+S 를 누르면 열었던 파일에 그대로 저장돼요. 원본을 남기려면 [다른 이름으로 저장]을 쓰세요." },
     ],

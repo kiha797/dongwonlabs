@@ -29,6 +29,11 @@ export async function exchange(env: Env, code: string, state: string) {
   try { return await ask(env, { action: "exchange", code, state }); } catch (e) { console.error(e); throw unavailable(); }
 }
 
+/** 동원 WORKS 프로그램이 발급한 1회용 표를 로그인으로 바꾼다 */
+export async function redeem(env: Env, ticket: string) {
+  try { return await ask(env, { action: "redeem", ticket }); } catch (e) { console.error(e); return { user: null, sessionRef: null }; }
+}
+
 /** 홈페이지 로그인이 아직 유효한지. true/false, 확인을 못 했으면 최근 확인 시각을 보고 판단 */
 export async function sessionAlive(env: Env, ref: string, checkedAt: number): Promise<{ user: WorksUser | null; checked: boolean }> {
   try { return { user: (await ask(env, { action: "session", sessionRef: ref })).user, checked: true }; } catch (e) {
@@ -68,7 +73,7 @@ export async function upsertUser(env: Env, w: WorksUser): Promise<User> {
 // ---------- 설치파일 (R2) ----------
 export const FILES: Record<string, string> = {
   "MochiCapture_Setup.exe": "capture", "MochiPDF_Setup.exe": "pdf", "MochiZip_Setup.exe": "zip",
-  "MochiHwp_Setup.exe": "hwp", "MochiHwp_Web.zip": "",
+  "MochiHwp_Setup.exe": "hwp", "MochiCell_Setup.exe": "cell", "MochiHwp_Web.zip": "",
 };
 export const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,5}$/;
 export const fileOf = (slug: string) => Object.keys(FILES).find((f) => FILES[f] === slug && slug) || "";

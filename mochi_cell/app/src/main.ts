@@ -25,13 +25,17 @@ import { sheetHtml } from "./print.ts";
 import type { Op } from "./refs.ts";
 import { ribbon } from "./ribbon.ts";
 
+// 여는 방법 두 가지: 설치 프로그램(Tauri 창)과, 동원 WORKS 첨부파일 미리보기(?view=1, 고칠 수 없음)
+const W = window as any, desk: { invoke(cmd: string, args?: any): Promise<any> } | undefined = W.__TAURI__?.core;
+const VIEW = !desk && new URLSearchParams(location.search).has("view");
+document.body.classList.toggle("view", VIEW); document.body.classList.toggle("desk", !!desk);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const FONTS = ["맑은 고딕", "굴림", "돋움", "바탕", "궁서", "Arial", "Calibri", "Times New Roman", "Tahoma", "Verdana", "Consolas"];
 const ko: any = P.mergeLocales(koCore, koFilter, koSort, koFind, koCf, koDv);
 const { univer, univerAPI: api } = P.createUniver({
   theme: P.greenTheme, locale: P.LocaleType.KO_KR, locales: { [P.LocaleType.KO_KR]: ko },
   presets: [
-    C.UniverSheetsCorePreset({ container: "app", toolbar: false, header: true, formulaBar: true, customFontFamily: { override: true, list: FONTS.map((f) => ({ value: f, label: f })) }, formula: { initialFormulaComputing: 1 as any } }),
+    C.UniverSheetsCorePreset({ container: "app", toolbar: false, header: true, formulaBar: true, contextMenu: !VIEW, customFontFamily: { override: true, list: FONTS.map((f) => ({ value: f, label: f })) }, formula: { initialFormulaComputing: 1 as any } }),
     UniverSheetsFilterPreset(), UniverSheetsSortPreset(), UniverSheetsFindReplacePreset(), UniverSheetsConditionalFormattingPreset(), UniverSheetsDataValidationPreset(),
   ],
 });
@@ -50,7 +54,7 @@ const show = () => {
   document.title = (dirty ? "● " : "") + now.name + " - 모찌셀";
   (window as any).__documentState = { isDirty: () => dirty };
 };
-const setDirty = (d: boolean) => { if (dirty !== d) { dirty = d; show(); } };
+const setDirty = (d: boolean) => { if (dirty !== d) { dirty = d; show(); desk?.invoke("cell_dirty", { dirty: d }); } };
 api.addEvent(api.Event.CommandExecuted, (e: any) => {
   if (!ready || e.type !== 2 || e.params?.unitId !== bookId) return;
   const o = e.options ?? {}, id: string = e.id;
@@ -71,7 +75,8 @@ function load(l: Loaded, name: string, handle?: any, csv = false) {
   if (bookId) api.disposeUnit(bookId);
   now = { loaded: l, name, handle, ops: new Map(), csv }; bookId = l.data.id;
   const wb = api.createWorkbook(l.data), first = wb.getSheets().find((s: any) => !s.isSheetHidden()); if (first) wb.setActiveSheet(first);
-  dirty = false; show(); note(l.notes);
+  if (VIEW) wb.setEditable(false);
+  dirty = false; show(); note(l.notes); desk?.invoke("cell_dirty", { dirty: false });
   setTimeout(() => { ready = true; }, 300);
 }
 const opts = { functions, digit };
@@ -114,7 +119,6 @@ async function leave(): Promise<boolean> {
 
 // ---- 파일 ----
 const XL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", types = (n: string) => /\.xlsm$/i.test(n) ? [{ description: "엑셀 매크로 파일", accept: { "application/vnd.ms-excel.sheet.macroEnabled.12": [".xlsm"] } }] : [{ description: "엑셀 파일", accept: { [XL]: [".xlsx"] } }];
-const W = window as any;
 async function pick() {
   if (!await leave()) return;
   if (W.showOpenFilePicker) {
@@ -139,12 +143,15 @@ async function save(as = false): Promise<boolean> {
     const r = await bytes();
     if (h) { const w = await h.createWritable(); await w.write(r.bytes); await w.close(); name = h.name; } else down(r.bytes as any, name, XL);
     // 지금 저장한 파일을 새 기준으로 삼는다. 화면(되돌리기 기록)은 그대로 둔다
-    now.name = name; now.handle = h; dirty = false; show(); if (r.notes.length) note(r.notes); return true;
+    now.name = name; now.handle = h; setDirty(false); show(); if (r.notes.length) note(r.notes); return true;
   });
 }
 async function saveCsv() {
   const wb = api.getActiveWorkbook()!; await wb.endEditingAsync(true); const s = wb.getActiveSheet();
-  down(toCsv(s.getDataRange().getDisplayValues()), `${now.name.replace(/\.\w+$/, "")}_${s.getSheetName()}.csv`, "text/csv;charset=utf-8");
+  const text = toCsv(s.getDataRange().getDisplayValues()), name = `${now.name.replace(/\.\w+$/, "")}_${s.getSheetName()}.csv`;
+  if (!W.showSaveFilePicker) return down(text, name, "text/csv;charset=utf-8");
+  const h = await W.showSaveFilePicker({ suggestedName: name, types: [{ description: "CSV 파일", accept: { "text/csv": [".csv"] } }] }).catch((e: Error) => { if (e.name === "AbortError") return; throw e; });
+  if (h) { const w = await h.createWritable(); await w.write(text); await w.close(); }
 }
 async function print() {
   const wb = api.getActiveWorkbook()!; await wb.endEditingAsync(true); const ws = wb.getActiveSheet(), src = now.loaded.src, f = document.createElement("form");
@@ -166,7 +173,7 @@ const run = (f: () => unknown) => Promise.resolve().then(f).catch((e) => { conso
 const newDoc = async () => { if (await leave()) fresh(); };
 const menu = (on: boolean) => { $("menu").hidden = !on; $("file").setAttribute("aria-expanded", String(on)); if (on) $("menu").querySelector("button")!.focus(); };
 const rib = ribbon($("ribbon"), { api, functions: byKind, hint: (n) => hints[n]?.description ?? hints[n]?.abstract ?? "", digit: () => now.loaded.src.digit, fonts: FONTS, ask, file: () => menu($("menu").hidden === true), print: () => print(), fail: (e) => { console.error(e); ask("작업을 마치지 못했습니다", (e as Error).message, [["확인", "ok"]]); } });
-const about = () => { const p = document.createElement("div"), a = document.createElement("a"); p.append("모찌셀 1.0.0 · 동원LABS", document.createElement("br"), "파일은 이 PC 안에서만 열리고 서버로 올라가지 않습니다.", document.createElement("br"), a); a.href = "./licenses.txt"; a.target = "_blank"; a.textContent = "사용한 오픈소스 보기 (Univer 등)"; return ask("모찌셀 정보", p, [["확인", "ok"]]); };
+const about = () => ask("모찌셀 정보", `모찌셀 ${__VERSION__} · 동원LABS\n파일은 이 PC 안에서만 열리고 서버로 올라가지 않습니다.\n사용한 오픈소스(Univer 등)의 라이선스는 설치 폴더의 licenses 폴더에 있습니다.`, [["확인", "ok"]]);
 const M: ([string, string, () => unknown] | null)[] = [["새로 만들기", "Ctrl+Alt+N", newDoc], ["열기", "Ctrl+O", pick], null, ["저장", "Ctrl+S", () => save()], ["다른 이름으로 저장", "Ctrl+Shift+S", () => save(true)], ["현재 시트를 CSV로 저장", "", saveCsv], null, ["인쇄", "Ctrl+P", print], null, ["모찌셀 정보", "", about]];
 for (const m of M) { if (!m) { $("menu").append(document.createElement("hr")); continue; } const b = document.createElement("button"); b.setAttribute("role", "menuitem"); b.append(m[0]); const k = document.createElement("span"); k.textContent = m[1]; b.append(k); b.onclick = () => { menu(false); run(m[2]); }; $("menu").append(b); }
 $("qsave").onclick = () => run(() => save()); $("undo").onclick = () => api.undo(); $("redo").onclick = () => api.redo();
@@ -174,21 +181,42 @@ addEventListener("pointerdown", (e) => { if (!$("menu").contains(e.target as Nod
 $("menu").onkeydown = (e) => { const b = [...$("menu").querySelectorAll("button")], i = b.indexOf(document.activeElement as any); if (e.key === "ArrowDown") b[(i + 1) % b.length].focus(); else if (e.key === "ArrowUp") b[(i - 1 + b.length) % b.length].focus(); else if (e.key === "Escape") { menu(false); $("file").focus(); } };
 addEventListener("keydown", (e) => {
   if (!e.ctrlKey && !e.metaKey) return; const k = e.code;
+  if (VIEW) { if (/^Key[SOPN]$/.test(k)) { e.preventDefault(); e.stopImmediatePropagation(); } return; }
   const f = k === "KeyS" ? () => save(e.shiftKey) : k === "KeyO" && !e.shiftKey ? pick : k === "KeyP" && !e.shiftKey ? print : k === "KeyN" && e.altKey ? newDoc : null;
   if (!f) return; e.preventDefault(); e.stopImmediatePropagation(); if (!$<HTMLDialogElement>("dlg").open && $("busy").hidden) run(f);
 }, true);
 $<HTMLInputElement>("pick").onchange = (e) => { const t = e.target as HTMLInputElement, f = t.files?.[0]; t.value = ""; if (f) openFile(f); };
 addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
 let depth = 0; const hasFile = (e: DragEvent) => e.dataTransfer?.types.includes("Files");
-addEventListener("dragenter", (e) => { if (hasFile(e)) { depth++; $("drop").hidden = false; } }, true);
+addEventListener("dragenter", (e) => { if (hasFile(e) && !VIEW) { depth++; $("drop").hidden = false; } }, true);
 addEventListener("dragleave", (e) => { if (hasFile(e) && --depth <= 0) { depth = 0; $("drop").hidden = true; } }, true);
 addEventListener("dragover", (e) => { if (hasFile(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
-addEventListener("drop", (e) => { if (!hasFile(e)) return; e.preventDefault(); e.stopPropagation(); depth = 0; $("drop").hidden = true; const f = e.dataTransfer!.files[0], h = (e.dataTransfer!.items[0] as any)?.getAsFileSystemHandle?.(); if (f) run(async () => { const hd = await h?.catch(() => undefined); if (await leave()) await openFile(f, hd); }); }, true);
+addEventListener("drop", (e) => { if (!hasFile(e)) return; e.preventDefault(); e.stopPropagation(); if (VIEW) return; depth = 0; $("drop").hidden = true; const f = e.dataTransfer!.files[0], h = (e.dataTransfer!.items[0] as any)?.getAsFileSystemHandle?.(); if (f) run(async () => { const hd = await h?.catch(() => undefined); if (await leave()) await openFile(f, hd); }); }, true);
 
-// PC 프로그램은 ?url=…&filename=… 으로 파일을 넘긴다
-const q = new URLSearchParams(location.search), url = q.get("url");
 fresh(); rib.sync();
-// 앱으로 설치하면 탐색기에서 엑셀 파일을 모찌셀로 바로 열 수 있다
-W.launchQueue?.setConsumer((p: any) => { const h = p.files?.[0]; if (h) run(async () => { if (await leave()) await openFile(await h.getFile(), h); }); });
-if (url && new URL(url, location.href).origin === location.origin) busy("파일을 여는 중입니다…", async () => { const r = await fetch(url); if (!r.ok) throw new Error("파일을 읽지 못했습니다."); openBytes(new Uint8Array(await r.arrayBuffer()), q.get("filename") || "문서.xlsx"); });
+if (desk) startDesk(desk); else if (VIEW) startView();
+
+/** 설치 프로그램: 탐색기에서 연 파일을 받아 열고, 저장하면 그 파일에 다시 쓴다 */
+async function startDesk(d: NonNullable<typeof desk>) {
+  // 창을 닫을 때 저장하지 않은 내용이 있으면 프로그램이 이 함수를 부른다
+  W.__closeAsk = async () => { if (!$<HTMLDialogElement>("dlg").open && $("busy").hidden && await leave()) d.invoke("cell_close"); };
+  const name: string | null = await d.invoke("cell_opened");
+  if (!name) return;
+  const handle = { name, createWritable: async () => { let b: Uint8Array; return { write: async (x: Uint8Array) => { b = x; }, close: () => d.invoke("cell_write", b) }; } };
+  const ok = await busy("파일을 여는 중입니다…", async () => { openBytes(new Uint8Array(await d.invoke("cell_read")), name, handle); return true; });
+  if (W.__selftest) {     // 빌드할 때 실제 창에서 열기 → 고치기 → 저장을 확인한다
+    try { if (!ok) throw new Error("열기 실패"); await new Promise((r) => setTimeout(r, 1500)); api.getActiveWorkbook()!.getActiveSheet().getRange("A1").setValue(12345); await later(); if (!dirty) throw new Error("바뀐 것을 알지 못함"); if (!await save() || dirty) throw new Error("저장 실패"); await d.invoke("cell_selftest", { error: null }); }
+    catch (e) { await d.invoke("cell_selftest", { error: String((e as Error).message ?? e) }); }
+  }
+}
+/** 미리보기: 바깥 화면(동원 WORKS)이 건네준 파일 내용만 보여 준다. 이 화면은 파일을 어디로도 보내지 않는다 */
+function startView() {
+  const tell = (m: object) => parent.postMessage(m, "*");
+  addEventListener("message", (e) => {
+    if (e.source !== parent || e.data?.type !== "mochi-view:open") return;
+    try { openBytes(new Uint8Array(e.data.data), String(e.data.name)); note([]); tell({ type: "mochi-view:done" }); } catch (x) { console.error(x); tell({ type: "mochi-view:error", message: (x as Error).message }); }
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") tell({ type: "mochi-view:close" }); });
+  tell({ type: "mochi-view:ready" });
+}
 if (import.meta.env.DEV) W.__cell = { api, openBytes, bytes, sheetHtml, now: () => now, dirty: () => dirty, functions };
