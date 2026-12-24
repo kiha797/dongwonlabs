@@ -86,8 +86,8 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     headline: "문서 열기 · 고치기, 모찌문서",
     intro: ".hwp · .hwpx 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본 그대로 보여 주고, PDF 로도 저장할 수 있어요.",
     shots: [
-      { src: "/img/shots/hwp-editor.png", title: "한눈에 보이는 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자를 갖췄어요. 수식 · 다단 시험지도 원본 그대로 보여요." },
-      { src: "/img/shots/hwp-table.png", title: "공문서 · 보고서도 그대로", desc: "제안요청서 · 공문 같은 문서를 글꼴 · 그림 · 테두리까지 원본에 가깝게 보여 주고 고칠 수 있어요." },
+      { src: "/img/shots/hwp-editor.png", title: "한눈에 보이는 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자를 갖췄어요. 글꼴 · 크기 · 정렬을 위쪽에서 바로 바꿔요." },
+      { src: "/img/shots/hwp-table.png", title: "표 만들기", desc: "칸 수만 고르면 표가 들어가요. 회의록 · 보고서 · 점검표를 쉽게 만들어요." },
       { src: "/img/shots/hwp-menu.png", title: "익숙한 메뉴", desc: "파일 · 편집 · 보기 · 입력 · 서식 · 쪽 · 표 메뉴와 단축키(Alt+Enter 줄 추가 등)로 바로 쓸 수 있어요." },
     ],
     features: [
