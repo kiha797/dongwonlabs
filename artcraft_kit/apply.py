@@ -334,7 +334,7 @@ def apply_hwp(root, version):
     edit(root, about, "tech.textContent = 'Rust + WebAssembly + TypeScript';", "tech.textContent = '동원LABS · labs.ipharmkorea.com';")
     edit(root, about, "copyright.textContent = '\\u00A9 2026 rhwp: Edward Kim';",
          "copyright.textContent = '\\u00A9 2026 동원LABS · 오픈소스 라이선스 전문은 설치 폴더의 licenses 폴더에 있습니다.';")
-    for loc, pairs in (("ko", (('"HWP 오픈소스 편집"', '"HWP · HWPX 문서 편집기"'), ("rhwp 기본 지원 글꼴", "모찌문서 기본 지원 글꼴"),
+    for loc, pairs in (("ko", (('"HWP 오픈소스 편집"', '"HWP · HWPX · DOCX 문서 편집기"'), ("rhwp 기본 지원 글꼴", "모찌문서 기본 지원 글꼴"),
                                ("rhwp는 브라우저의", "모찌문서는 브라우저의"),
                                ("Word 문서(.doc)로 내보내기", "문서(.doc)로 내보내기"), ("Word가 열 수 있는 HTML 기반", "HTML 기반"))),
                        ("en", (('"Open source HWP editing"', '"HWP · HWPX document editor"'), ("the rhwp default set", "the MochiHwp default set"),
@@ -400,6 +400,10 @@ def apply_hwp(root, version):
          "const url = `${import.meta.env.BASE_URL}samples/${name}`;")
     edit(root, f"{st}/src/main.ts", "await fetch(`/samples/${encodeURI(path)}`);",
          "await fetch(`${import.meta.env.BASE_URL}samples/${encodeURI(path)}`);")
+    # .docx 열기 · 저장 (mochi_hwp/studio)
+    sys.path.insert(0, os.path.join(repo, "mochi_hwp", "studio"))
+    from docx_patch import apply_docx
+    apply_docx(root, st, edit)
     # 데스크톱 앱 안에서는 웹 앱 설치(PWA)가 필요 없다
     edit(root, f"{st}/vite.config.ts", "    VitePWA({", "    false && VitePWA({")
     pkg = read(os.path.join(root, st, "package.json"))

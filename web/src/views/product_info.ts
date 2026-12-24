@@ -84,15 +84,15 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
   },
   hwp: {
     headline: "문서 열기 · 고치기, 모찌문서",
-    intro: ".hwp · .hwpx 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본 그대로 보여 주고, PDF 로도 저장할 수 있어요.",
+    intro: ".hwp · .hwpx · .docx 문서를 열고, 고치고, 서로 다른 형식으로도 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 보여 주고, PDF 로도 저장할 수 있어요.",
     shots: [
       { src: "/img/shots/hwp-editor.png", title: "한눈에 보이는 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자를 갖췄어요. 글꼴 · 크기 · 정렬을 위쪽에서 바로 바꿔요." },
       { src: "/img/shots/hwp-table.png", title: "표 만들기", desc: "칸 수만 고르면 표가 들어가요. 회의록 · 보고서 · 점검표를 쉽게 만들어요." },
       { src: "/img/shots/hwp-menu.png", title: "익숙한 메뉴", desc: "파일 · 편집 · 보기 · 입력 · 서식 · 쪽 · 표 메뉴와 단축키(Alt+Enter 줄 추가 등)로 바로 쓸 수 있어요." },
     ],
     features: [
-      { icon: "📄", title: "문서 열기", desc: ".hwp(5.0) · .hwpx 문서, .hml 일부도" },
-      { icon: "✍️", title: "편집 · 저장", desc: "글자 · 문단 서식을 고치고 .hwp 또는 .hwpx 로 저장" },
+      { icon: "📄", title: "문서 열기", desc: ".hwp(5.0) · .hwpx · .docx 문서, .hml 일부도" },
+      { icon: "✍️", title: "편집 · 저장", desc: "글자 · 문단 서식을 고치고 .hwp · .hwpx · .docx 중 골라 저장" },
       { icon: "📊", title: "표 · 그림 · 차트", desc: "표 나누기 · 셀 편집, 그림 · 차트 · 수식 표시" },
       { icon: "📑", title: "쪽 설정", desc: "다단 · 머리말/꼬리말 · 바탕쪽 · 각주 · 쪽 번호" },
       { icon: "🔍", title: "찾기 · 바꾸기", desc: "찾기, 찾아 바꾸기, 찾아가기(쪽 이동)" },
@@ -101,11 +101,11 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "🖱️", title: "두 번 눌러 열기", desc: "연결된 프로그램이 없는 PC 에서는 .hwp 를 두 번 누르면 바로 열려요" },
     ],
     steps: [
-      { title: "문서 열기", desc: ".hwp · .hwpx 파일에서 오른쪽 클릭 → '모찌문서로 열기', 또는 [파일 → 열기]." },
+      { title: "문서 열기", desc: ".hwp · .hwpx · .docx 파일에서 오른쪽 클릭 → '모찌문서로 열기', 또는 [파일 → 열기]." },
       { title: "고치기", desc: "글자를 고치고, 위쪽 서식 막대에서 글꼴 · 크기 · 정렬을 바꿔요." },
-      { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. .hwp · .hwpx · PDF 로 저장할 수 있어요." },
+      { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. 형식을 바꾸려면 [파일 → 다른 이름으로 저장]에서 .hwp · .hwpx · .docx 를 고르세요. PDF 저장도 돼요." },
     ],
-    formats: [".hwp", ".hwpx", ".hml", "PDF 저장", ".html", ".doc"],
+    formats: [".hwp", ".hwpx", ".docx", ".hml", "PDF 저장", ".html", ".doc"],
   },
   cell: {
     headline: "표 계산 문서를 열고 고치기",

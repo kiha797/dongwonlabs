@@ -63,10 +63,13 @@ Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwp\shell\MochiHwp\
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwpx\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌문서로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwpx\shell\MochiHwp"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hwpx\shell\MochiHwp\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌문서로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\MochiHwp"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\MochiHwp\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp"; ValueType: string; ValueName: ""; ValueData: "모찌문서로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.hml\shell\MochiHwp\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-; 연결된 프로그램이 없는 PC 에서는 .hwp · .hwpx 를 두 번 누르면 모찌문서로 열리게 (다른 프로그램이 있으면 그대로 둔다)
+; 연결된 프로그램이 없는 PC 에서는 .hwp · .hwpx · .docx 를 두 번 누르면 모찌문서로 열리게 (다른 프로그램이 있으면 그대로 둔다)
 Root: HKA; Subkey: "Software\Classes\.hwp"; ValueType: string; ValueName: ""; ValueData: "MochiHwp_hwp"; Flags: uninsdeletevalue; Check: NoOtherHwpApp('.hwp')
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp"; ValueType: string; ValueName: ""; ValueData: "HWP 문서"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwp\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
@@ -75,6 +78,10 @@ Root: HKA; Subkey: "Software\Classes\.hwpx"; ValueType: string; ValueName: ""; V
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx"; ValueType: string; ValueName: ""; ValueData: "HWPX 문서"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
 Root: HKA; Subkey: "Software\Classes\MochiHwp_hwpx\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\.docx"; ValueType: string; ValueName: ""; ValueData: "MochiHwp_docx"; Flags: uninsdeletevalue; Check: NoOtherHwpApp('.docx')
+Root: HKA; Subkey: "Software\Classes\MochiHwp_docx"; ValueType: string; ValueName: ""; ValueData: "DOCX 문서"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\MochiHwp_docx\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKA; Subkey: "Software\Classes\MochiHwp_docx\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 [Run]
 Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Microsoft Edge WebView2 설치 중..."; Flags: waituntilterminated; Check: NeedsWebView2

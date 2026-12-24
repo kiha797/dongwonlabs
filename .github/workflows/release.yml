@@ -330,8 +330,10 @@ jobs:
           Get-Process MochiHwp -ErrorAction SilentlyContinue | Stop-Process -Force
           if ((Test-Path "$desk/모찌한글.lnk") -or (Test-Path "$menu/모찌한글")) { throw "예전 바로가기가 남아 있어요" }
           if (-not ((Test-Path "$desk/모찌문서.lnk") -and (Test-Path "$menu/모찌문서/모찌문서.lnk"))) { throw "새 바로가기가 없어요" }
-          $n = (Get-ItemProperty "Registry::HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.hwp\shell\MochiHwp")."(default)"
-          if ($n -ne "모찌문서로 열기") { throw "오른쪽 클릭 메뉴 이름이 달라요: $n" }
+          foreach ($e in ".hwp", ".hwpx", ".docx") {
+            $n = (Get-ItemProperty "Registry::HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$e\shell\MochiHwp")."(default)"
+            if ($n -ne "모찌문서로 열기") { throw "$e 오른쪽 클릭 메뉴가 없거나 이름이 달라요: $n" }
+          }
           Write-Host "설치 점검 통과"
 
       - name: 동원LABS 보관함에 올리기 (로그인한 직원만 받을 수 있음)

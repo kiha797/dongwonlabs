@@ -152,8 +152,8 @@ async function seed(env: Env) {
       env.DB.prepare(ins).bind("zip", "모찌압축", 3, "released", "1.0.0", "#f28a00", "암호 압축까지 되는 압축 프로그램",
         "ZIP · 7Z 압축하기/풀기 · TAR 풀기 · 암호(AES-256) · 한글 이름 깨진 ZIP 복구 · 마우스 오른쪽 메뉴로 바로 풀기.",
         ""),
-      env.DB.prepare(ins).bind("hwp", "모찌문서", 4, "released", "1.3.0", "#9a48b4", "문서(.hwp · .hwpx) 열고 고치기",
-        ".hwp · .hwpx 문서 열기 · 편집 · 저장. 표 · 그림 · 수식 · 머리말/꼬리말, PDF 저장.",
+      env.DB.prepare(ins).bind("hwp", "모찌문서", 4, "released", "1.3.0", "#9a48b4", "문서(.hwp · .hwpx · .docx) 열고 고치기",
+        ".hwp · .hwpx · .docx 문서 열기 · 편집 · 저장. 표 · 그림 · 수식 · 머리말/꼬리말, PDF 저장.",
         ""),
     ]);
   }
