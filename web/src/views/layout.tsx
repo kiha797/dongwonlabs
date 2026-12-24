@@ -99,8 +99,6 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
         <div class="container">
           <div>
             <div class="logo" style="font-size:17px"><img src="/img/favicon.svg" alt="" style="width:28px" />{BRAND.name}</div>
-            <div>{BRAND.slogan}</div>
-            <div class="small muted">© {c.company}{c.email ? ` · 문의 ${c.email}` : ""}</div>
           </div>
           <div><a href="/terms">이용약관</a><a href="/privacy"><b>개인정보처리방침</b></a></div>
         </div>
