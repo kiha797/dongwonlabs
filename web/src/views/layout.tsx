@@ -54,6 +54,7 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
             <a href="/#products">제품</a>
             <a href="/products/capture">모찌캡처</a>
             <a href="/hwp/">모찌한글 웹</a>
+            <a href="/cell/">모찌셀</a>
           </nav>
           {c.me ? (
             <details class="dropdown">

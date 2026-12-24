@@ -1,0 +1,27 @@
+{
+  "name": "mochi-cell",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 8796",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@univerjs/preset-sheets-conditional-formatting": "1.7.0",
+    "@univerjs/preset-sheets-core": "1.7.0",
+    "@univerjs/preset-sheets-data-validation": "1.7.0",
+    "@univerjs/preset-sheets-filter": "1.7.0",
+    "@univerjs/preset-sheets-find-replace": "1.7.0",
+    "@univerjs/preset-sheets-hyper-link": "1.7.0",
+    "@univerjs/preset-sheets-note": "1.7.0",
+    "@univerjs/preset-sheets-sort": "1.7.0",
+    "@univerjs/presets": "1.7.0",
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

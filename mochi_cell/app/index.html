@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모찌셀</title><link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials"><meta name="theme-color" content="#12805c">
+</head>
+<body>
+<header id="top">
+  <img src="./icon.svg" alt="" width="20" height="20">
+  <button id="qsave" title="저장 (Ctrl+S)" aria-label="저장"><svg viewBox="0 0 20 20"><path d="M3 3h11l3 3v11H3zM6 3v5h7V3M6 17v-6h8v6"/></svg></button>
+  <button id="undo" title="실행 취소 (Ctrl+Z)" aria-label="실행 취소"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a4 4 0 010 8H8"/></svg></button>
+  <button id="redo" title="다시 실행 (Ctrl+Y)" aria-label="다시 실행"><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4M17 8H8a4 4 0 000 8h4"/></svg></button>
+  <div id="name"><b id="title"></b><span id="state" role="status"></span></div>
+  <span id="brand">모찌셀</span>
+</header>
+<div id="ribbon"></div>
+<div id="menu" role="menu" hidden></div>
+<div id="note" role="status" hidden></div>
+<main id="app"></main>
+<div id="drop" hidden>여기에 놓으면 엑셀 파일을 엽니다</div>
+<div id="busy" hidden><i></i><span></span></div>
+<dialog id="dlg"></dialog>
+<input id="pick" type="file" accept=".xlsx,.xlsm,.csv,.txt,.xls" hidden>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

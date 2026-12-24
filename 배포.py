@@ -34,4 +34,11 @@ if "--hwp" in args:
             sys.exit("중단: 모찌한글 웹 파일을 풀지 못했습니다.")
 if not (HERE / "web" / "public" / "hwp" / "index.html").exists():
     sys.exit("중단: 모찌한글 웹이 없습니다. --hwp 버전 을 붙여 실행해 주세요.")
+# 모찌셀: 타입 검사 후 새로 만들어 web/public/cell 에 넣는다 (실패하면 배포하지 않는다)
+CELL = HERE / "mochi_cell" / "app"
+if not (CELL / "node_modules").exists():
+    sys.exit("중단: mochi_cell/app 에서 npm ci 를 먼저 실행해 주세요.")
+for tool in (["typescript/bin/tsc", "--noEmit"], ["vite/bin/vite.js", "build", "--outDir", str(HERE / "web" / "public" / "cell"), "--emptyOutDir", "--logLevel", "error"]):
+    if subprocess.run(["node", str(CELL / "node_modules" / tool[0]), *tool[1:]], cwd=CELL).returncode:
+        sys.exit("중단: 모찌셀을 만들지 못했습니다.")
 sys.exit(nw("deploy", "--config", str(HERE / "wrangler.toml"), *args))

@@ -40,7 +40,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
           {products.map((p) => (
             <div class="card">
               <ProductIcon p={p} />
-              <h3>{p.name} {p.status === "coming" ? <Badge kind="gray">출시 예정</Badge> : <Badge kind="mint">{LINKS[p.slug] ? "관제자 전용" : `v${p.version}`}</Badge>}</h3>
+              <h3>{p.name} {p.status === "coming" ? <Badge kind="gray">출시 예정</Badge> : <Badge kind="mint">{p.slug === "remote" ? "관제자 전용" : `v${p.version}`}</Badge>}</h3>
               <p>{p.tagline}</p>
               {p.status === "released" && LINKS[p.slug] ? (
                 <><a class="btn btn-pink btn-sm" href={LINKS[p.slug]} target="_blank" rel="noopener">열기</a>
@@ -84,7 +84,7 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
             <p>{info?.intro || p.tagline}</p>
             {released && LINKS[p.slug] ? (
               <><a class="btn btn-pink btn-lg" href={LINKS[p.slug]} target="_blank" rel="noopener">{p.name} 열기</a>
-                <p class="small muted" style="margin-top:12px">브라우저에서 바로 열려요 · 지정된 관제자만 들어갈 수 있어요</p></>
+                <p class="small muted" style="margin-top:12px">{p.slug === "remote" ? "브라우저에서 바로 열려요 · 지정된 관제자만 들어갈 수 있어요" : "설치 없이 바로 열려요 · 파일은 서버로 올라가지 않고 내 PC 안에서만 열려요"}</p></>
             ) : released ? (
               <><a class="btn btn-pink btn-lg" href={`/download/${p.slug}`}>다운로드 (v{p.version})</a>
                 {p.slug === "hwp" && <a class="btn btn-lg btn-ghost" href="/hwp/" style="margin-left:8px">📱 핸드폰 · 브라우저에서 바로 열기</a>}

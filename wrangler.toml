@@ -23,7 +23,7 @@ workers_dev = false
 directory = "./web/public"
 binding = "ASSETS"
 # 모찌한글 웹은 로그인 확인을 먼저 거친다
-run_worker_first = ["/hwp/*"]
+run_worker_first = ["/hwp/*", "/cell/*"]
 
 # 2차 도메인 연결 (ipharmkorea.com - 동원 회사 계정 dongwon4)
 [[routes]]

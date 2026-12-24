@@ -112,6 +112,28 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     ],
     formats: ["HWP", "HWPX", "HML", "PDF 저장", "HTML", "DOC"],
   },
+  cell: {
+    headline: "엑셀 없이도 엑셀 파일을",
+    intro: "엑셀이 없는 PC에서도 .xlsx 파일을 열고, 고치고, 다시 엑셀 파일로 저장해요. 버튼 배치와 함수가 엑셀과 비슷해서 바로 쓸 수 있어요.",
+    shots: [
+      { src: "/img/shots/cell-home.png", title: "익숙한 화면", desc: "홈 · 삽입 · 수식 · 데이터 · 보기 탭과 묶음 순서가 엑셀과 비슷해요. 조건부 서식과 드롭다운 목록도 보여요." },
+      { src: "/img/shots/cell-formula.png", title: "함수 500여 개", desc: "SUMIFS · VLOOKUP · XLOOKUP · FILTER 같은 함수를 엑셀과 같은 이름으로 써요." },
+    ],
+    features: [
+      { icon: "📂", title: "엑셀 파일 그대로", desc: ".xlsx · .xlsm · .csv 열기, .xlsx로 저장. 다시 엑셀에서 열어도 돼요" },
+      { icon: "🧮", title: "함수와 수식", desc: "자동 합계 · 함수 목록 · 동적 배열 수식까지" },
+      { icon: "🔽", title: "정렬 · 필터", desc: "정렬, 필터, 중복 제거, 텍스트 나누기, 데이터 유효성 검사" },
+      { icon: "🧷", title: "원본 보존", desc: "차트 · 그림 · 피벗 · 매크로는 화면에 안 보여도 저장할 때 지워지지 않아요" },
+      { icon: "🖨️", title: "인쇄", desc: "가로 · 세로, 종이 너비에 맞춰 줄이기, 선택한 부분만" },
+      { icon: "🔒", title: "내 PC 안에서만", desc: "파일을 서버로 올리지 않아요" },
+    ],
+    steps: [
+      { title: "열기", desc: "[모찌셀 열기]를 누르고 엑셀 파일을 화면에 끌어다 놓거나 [파일 → 열기]를 누르세요." },
+      { title: "고치기", desc: "엑셀처럼 칸을 눌러 입력하고, = 를 넣어 수식을 쓰세요." },
+      { title: "저장", desc: "Ctrl+S 를 누르면 열었던 파일에 그대로 저장돼요. 원본을 남기려면 [다른 이름으로 저장]을 쓰세요." },
+    ],
+    formats: ["XLSX", "XLSM", "CSV"],
+  },
   remote: {
     headline: "여러 PC를 한 화면에서",
     intro: "등록한 PC 화면을 관제창에 모아 보고, 허용된 PC는 내 자리에서 바로 조작해요. 보거나 조작하는 동안 상대 PC에 내 이름이 표시되고 기록이 남아요.",

@@ -58,8 +58,8 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-// 모찌한글 웹: 로그인한 직원에게만 파일을 보낸다
-app.get("/hwp/*", async (c) => {
+// 모찌한글 웹 · 모찌셀: 로그인한 직원에게만 파일을 보낸다
+app.on("GET", ["/hwp/*", "/cell/*"], async (c) => {
   const r = await c.env.ASSETS.fetch(c.req.raw);
   const out = new Response(r.body, r);
   out.headers.set("Cache-Control", "private, no-cache");

@@ -27,6 +27,7 @@ site.get("/hwp-me", (c) => {
     200, { "Cache-Control": "no-store" });
 });
 site.get("/hwp", (c) => c.redirect("/hwp/", 301));
+site.get("/cell", (c) => c.redirect("/cell/", 301));
 
 site.get("/products/:slug", async (c) => {
   const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ?").bind(c.req.param("slug")).first<Product>();
