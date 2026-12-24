@@ -10,7 +10,7 @@ APP_VERSION = "1.0.0"
 
 # 모찌랩 웹사이트 주소 (로그인·구독·광고) - Cloudflare 에 배포한 주소
 # 환경변수 MOCHI_SERVER 가 있으면 그 값을 쓴다 (테스트용).
-SERVER_URL = os.environ.get("MOCHI_SERVER", "https://lab.ipharmkorea.com").rstrip("/")
+SERVER_URL = os.environ.get("MOCHI_SERVER", "https://labs.ipharmkorea.com").rstrip("/")
 
 PINK = "#4f5bff"
 PINK_DARK = "#3d48e6"

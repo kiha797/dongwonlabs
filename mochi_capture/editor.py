@@ -657,17 +657,12 @@ class ResultWindow(QMainWindow):
             m = QMenu(self)
             if account.email:
                 m.addAction(account.email).setEnabled(False)
-            if account.premium and account.expires_at:
-                m.addAction(f"광고 제거 이용 중 (~{account.expires_at:%Y-%m-%d})").setEnabled(False)
             m.addSeparator()
             m.addAction("마이페이지", account.open_mypage)
-            if not account.premium:
-                m.addAction("광고 없이 쓰기 (구독)", account.open_pricing)
-            m.addAction("구독 상태 새로고침", lambda: account.refresh())
             m.addSeparator()
             m.addAction("로그아웃", self.ctrl.logout)
             self.account_btn.setMenu(m)
-            self.plan_label.setText("광고 없이 이용 중" if account.premium else "무료 이용 중")
+            self.plan_label.setText("")
         else:
             self.account_btn.setText("로그인")
             self.account_btn.setMenu(None)

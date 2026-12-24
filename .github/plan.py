@@ -1,4 +1,4 @@
-"""이번 배포에서 만들 프로그램을 고른다: 마지막 배포(Releases) 이후에 바뀐 것만.
+"""이번 배포에서 만들 프로그램을 고른다: 마지막 배포(v 번호표) 이후에 바뀐 것만.
 빌드 설정(release.yml)의 '버전 정하기' 단계에서 실행한다. 직접 실행(Run workflow)하거나 판단이 안 되면 전부 만든다."""
 import json
 import os
@@ -39,7 +39,8 @@ def changed_files():
     def gh(*args):
         return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
 
-    last = gh(f"repos/{repo}/releases/latest", "--jq", ".tag_name").strip()
+    tags = gh(f"repos/{repo}/git/matching-refs/tags/v", "--paginate", "--jq", ".[].ref").split()
+    last = max((t.rsplit("/", 1)[1] for t in tags), key=lambda t: [int(x) for x in t[1:].split(".")])
     files = gh(f"repos/{repo}/compare/{last}...{sha}", "--jq", ".files[].filename").split()
     if len(files) >= 300:                           # GitHub 가 목록을 다 주지 않는 경우
         raise RuntimeError("바뀐 파일이 너무 많음")
@@ -60,6 +61,8 @@ def main():
         "craft": json.dumps([v for k, v in CRAFT.items() if k in apps], ensure_ascii=False),
         "hwp": "true" if "hwp" in apps else "false",
         "any": "true" if apps else "false",
+        "files": json.dumps([v["exe"] + "_Setup.exe" for k, v in {**PY, **CRAFT}.items() if k in apps]
+                            + (["MochiHwp_Setup.exe", "MochiHwp_Web.zip"] if "hwp" in apps else [])),
     }
     print("만들 프로그램:", ", ".join(sorted(apps)) or "없음")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:

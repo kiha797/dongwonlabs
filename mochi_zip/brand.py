@@ -7,7 +7,7 @@ APP_NAME = "모찌압축"
 APP_ID = "MochiZip"
 APP_SLUG = "zip"               # 서버에 등록된 제품 코드
 APP_VERSION = "1.0.0"
-SERVER_URL = os.environ.get("MOCHI_SERVER", "https://lab.ipharmkorea.com").rstrip("/")
+SERVER_URL = os.environ.get("MOCHI_SERVER", "https://labs.ipharmkorea.com").rstrip("/")
 
 # 프로그램 아이콘 (고구마색 모찌 + 지퍼)
 APP_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="gzip" x1="0" y'

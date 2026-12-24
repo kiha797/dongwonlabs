@@ -2,7 +2,8 @@
 // (예전 파이썬 서버와 주소·응답 형식이 같아서 PC 프로그램은 그대로 동작)
 import { Hono } from "hono";
 import { randomToken, sha256 } from "../auth";
-import { adRunning, addMinutes, now, validSubscription, type Ad, type Device, type DeviceCode, type Product, type User } from "../db";
+import { addMinutes, now, type Device, type DeviceCode, type Product, type User } from "../db";
+import { cmpVer, employeeActive, FILES, fileOf, keyOf, sameText, sendFile, signedUrl, validSign, VERSION } from "../works";
 import { type AppEnv, type C, siteUrl } from "../ctx";
 import { connectLive } from "../live";
 
@@ -21,7 +22,7 @@ async function bearer(c: C): Promise<{ dev: Device; user: User } | null> {
   const dev = await c.env.DB.prepare("SELECT * FROM devices WHERE token_hash = ? AND revoked = 0").bind(await sha256(auth.slice(7).trim())).first<Device>();
   if (!dev) return null;
   const user = await c.env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(dev.user_id).first<User>();
-  if (!user || user.status !== "active") return null;
+  if (!user || user.status !== "active" || !(await employeeActive(c.env, user))) return null;
   c.executionCtx.waitUntil(c.env.DB.prepare("UPDATE devices SET last_seen_at = ? WHERE id = ?").bind(now(), dev.id).run());
   return { dev, user };
 }
@@ -57,14 +58,12 @@ api.post("/api/device/poll", async (c) => {
 api.get("/api/me", async (c) => {
   const b = await bearer(c);
   if (!b) return c.json({ error: "unauthorized" }, 401);
-  const sub = await validSubscription(c.env, b.user.id);
   const base = siteUrl(c);
   return c.json({
-    email: b.user.email, name: b.user.name || b.user.email.split("@")[0], premium: !!sub,
+    email: b.user.email, name: b.user.name || b.user.email.split("@")[0], premium: false,
     plan_name: c.get("settings").plan_name,
-    // PC 프로그램은 한국 시간 기준으로 비교하므로 한국 시간(UTC+9)으로 보냄
-    expires_at: sub?.current_period_end ? new Date(new Date(sub.current_period_end).getTime() + 9 * 3600_000).toISOString().slice(0, 19) : null,
-    mypage_url: `${base}/mypage`, pricing_url: `${base}/pricing`,
+    expires_at: null,
+    mypage_url: `${base}/mypage`, pricing_url: base,
   });
 });
 
@@ -82,56 +81,54 @@ api.post("/api/logout", async (c) => {
   return c.json({ ok: true });
 });
 
-// ---------- 광고 ----------
-function adJson(c: C, ad: Ad) {
-  const base = siteUrl(c);
-  const img = ad.image ? (ad.image.startsWith("http") ? ad.image : `${base}/files/${ad.image}`) : "";
-  return { id: ad.id, title: ad.title, subtitle: ad.subtitle, image_url: img, button_text: ad.button_text,
-    bg_color: ad.bg_color, weight: Math.max(1, ad.weight || 1), click_url: `${base}/r/ad/${ad.id}` };
-}
+// 광고를 쓰지 않는다 (옛 프로그램이 물어봐도 항상 '없음')
+api.get("/api/ads", (c) => c.json({ show_ads: false, banner: [], popup: [], pricing_url: siteUrl(c) }));
 
-api.get("/api/ads", async (c) => {
-  const app = c.req.query("app") || "capture";
-  const s = c.get("settings");
-  const pricing = `${siteUrl(c)}/pricing`;
-  // (동원LABS) 광고를 쓰지 않는다: 모든 프로그램에 항상 '광고 없음' (아래 옛 광고 코드는 쓰지 않음)
-  if (pricing) return c.json({ show_ads: false, pricing_url: pricing });
+// ---------- 자동 업데이트: 로그인한 프로그램에게만 새 버전과 15분짜리 다운로드 주소를 준다 ----------
+api.get("/api/release", async (c) => {
   const b = await bearer(c);
-  if (b && (await validSubscription(c.env, b.user.id))) return c.json({ show_ads: false, pricing_url: pricing });
-  const items = (await c.env.DB.prepare("SELECT * FROM ads WHERE active = 1").all<Ad>()).results
-    .filter((a) => adRunning(a) && (a.apps === "all" || a.apps === app));
-  return c.json({
-    show_ads: true, pricing_url: pricing, popup_every: Number(s.popup_every || 1), plan_name: s.plan_name, price: Number(s.price),
-    banner: items.filter((a) => a.placement === "banner").map((a) => adJson(c, a)),
-    popup: items.filter((a) => a.placement === "popup").map((a) => adJson(c, a)),
-  });
+  if (!b) return c.json({ error: "login required" }, 401);
+  const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ? AND status = 'released'").bind(c.req.query("app") || "").first<Product>();
+  const file = p ? fileOf(p.slug) : "";
+  if (!p || !file || !(await c.env.FILES.head(keyOf(p.version, file)))) return c.json({ tag_name: "v0.0.0", body: "", assets: [] });
+  return c.json({ tag_name: `v${p.version}`, body: "[필수]", assets: [{ name: file, browser_download_url: await signedUrl(c.env, siteUrl(c), p.version, file) }] },
+    200, { "Cache-Control": "no-store" });
 });
 
-api.post("/api/ads/:id/view", async (c) => {
-  await c.env.DB.prepare("UPDATE ads SET views = views + 1 WHERE id = ?").bind(Number(c.req.param("id"))).run();
-  return c.json({ ok: true });
+api.get("/api/file/:version/:file", async (c) => {
+  const { version, file } = c.req.param();
+  if (!VERSION.test(version) || !(file in FILES) || !(await validSign(c.env, version, file, c.req.query("e") || "", c.req.query("s") || "")))
+    return c.json({ error: "link expired" }, 403);
+  return (await sendFile(c.env, version, file)) || c.json({ error: "not found" }, 404);
 });
 
-api.get("/r/ad/:id", async (c) => {
-  const ad = await c.env.DB.prepare("SELECT * FROM ads WHERE id = ?").bind(Number(c.req.param("id"))).first<Ad>();
-  if (!ad) return c.redirect("/");
-  await c.env.DB.prepare("UPDATE ads SET clicks = clicks + 1 WHERE id = ?").bind(ad.id).run();
-  return c.redirect(ad.link_url || "/pricing");
+// ---------- GitHub 빌드가 만든 설치파일 받기 ----------
+const builder = (c: C) => !!c.env.RELEASE_KEY && sameText(c.req.header("Authorization") || "", `Bearer ${c.env.RELEASE_KEY}`);
+
+api.put("/api/release/:version/:file", async (c) => {
+  if (!builder(c)) return c.json({ error: "unauthorized" }, 401);
+  const { version, file } = c.req.param();
+  const size = Number(c.req.header("Content-Length"));
+  if (!VERSION.test(version) || !(file in FILES) || !c.req.raw.body || !(size > 1024 * 1024 && size < 99 * 1024 * 1024)) return c.json({ error: "bad file" }, 400);
+  const o = await c.env.FILES.put(keyOf(version, file), c.req.raw.body);
+  return o && o.size === size ? c.json({ ok: true, size }) : c.json({ error: "size mismatch" }, 500);
 });
 
-api.get("/api/products", async (c) => {
-  const base = siteUrl(c);
-  const rows = (await c.env.DB.prepare("SELECT * FROM products ORDER BY sort").all<Product>()).results;
-  return c.json(rows.map((p) => ({ slug: p.slug, name: p.name, version: p.version, status: p.status, download_url: `${base}/download/${p.slug}` })));
-});
-
-// 광고 이미지 (관리자가 올린 파일)
-api.get("/files/:id", async (c) => {
-  const f = await c.env.DB.prepare("SELECT content_type, data FROM files WHERE id = ?").bind(c.req.param("id")).first<{ content_type: string; data: ArrayBuffer | number[] }>();
-  if (!f) return c.notFound();
-  return new Response(new Uint8Array(f.data as ArrayBuffer), {
-    headers: { "Content-Type": f.content_type, "Cache-Control": "public, max-age=31536000, immutable" },
-  });
+/** 모두 올라온 뒤 한 번에 새 버전으로 바꾼다. 예전 버전은 파일마다 최근 3개만 남긴다 */
+api.post("/api/release/:version", async (c) => {
+  if (!builder(c)) return c.json({ error: "unauthorized" }, 401);
+  const version = c.req.param("version");
+  const files = (await body(c)).files as string[];
+  if (!VERSION.test(version) || !Array.isArray(files) || !files.length || files.some((f) => !(f in FILES))) return c.json({ error: "bad request" }, 400);
+  for (const f of files) if (!(await c.env.FILES.head(keyOf(version, f)))) return c.json({ error: `missing ${f}` }, 409);
+  for (const f of files) if (FILES[f]) await c.env.DB.prepare("UPDATE products SET version = ?, status = 'released', download_url = ? WHERE slug = ?")
+    .bind(version, `r2:${keyOf(version, f)}`, FILES[f]).run();
+  const all = await c.env.FILES.list({ prefix: "releases/", limit: 1000 });
+  const byFile = new Map<string, string[]>();
+  for (const o of all.objects) { const [, v, f] = o.key.split("/"); byFile.set(f, [...(byFile.get(f) || []), v]); }
+  const old = [...byFile].flatMap(([f, vs]) => vs.sort(cmpVer).reverse().slice(3).map((v) => keyOf(v, f)));
+  if (old.length) await c.env.FILES.delete(old);
+  return c.json({ ok: true, version, files: files.length, removed: old.length });
 });
 
 export default api;

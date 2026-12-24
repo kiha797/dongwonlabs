@@ -1,4 +1,4 @@
-"""자동 업데이트 - GitHub 다운로드 페이지(Releases)에 새 버전이 올라오면 묻지 않고 받아서 조용히 설치한다.
+"""자동 업데이트 - 로그인해 두면 동원LABS 에 새 버전이 올라왔을 때 묻지 않고 받아서 조용히 설치한다.
 - 확인하는 때: 프로그램을 켤 때 · 로그인할 때 · 켜져 있는 동안 3시간마다 · 메뉴의 '업데이트 확인'
 - 작업이 진행 중이면(busy) 끝날 때까지 기다렸다가 설치하고 프로그램을 다시 켠다"""
 import os
@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QMessageBox, QProgre
 import brand
 from ui import ACCENT, app_icon, mochi_pixmap, px
 
-RELEASE_API = "https://api.github.com/repos/kiha797/dongwonlabs/releases/latest"
+RELEASE_API = f"{brand.SERVER_URL}/api/release?app={brand.APP_SLUG}"   # 로그인한 직원만 받는다
 CHECK_EVERY = timedelta(hours=3)
 MANDATORY_MARK = "[필수]"
 # /VERYSILENT: 설치 화면은 숨기고, 설치파일이 작은 "업데이트하고 있어요" 창만 띄운다 (shared/installer_update.iss)
@@ -139,9 +139,14 @@ class Updater(QObject):
             if manual:
                 self._message("새 버전을 준비하는 중이에요. 잠시 뒤 자동으로 설치돼요.")
             return
+        token = (self.cfg.get("account") or {}).get("token")
+        if not token:
+            if manual:
+                self._message("업데이트를 받으려면 먼저 로그인해 주세요.\n(동원 WORKS 계정으로 로그인합니다)")
+            return
         req = QNetworkRequest(QUrl(RELEASE_API))
+        req.setRawHeader(b"Authorization", f"Bearer {token}".encode())
         req.setRawHeader(b"User-Agent", f"{brand.APP_ID}/{brand.APP_VERSION}".encode())
-        req.setRawHeader(b"Accept", b"application/vnd.github+json")
         req.setTransferTimeout(15000)
         reply = self.nam.get(req)
         reply.finished.connect(lambda: self._checked(reply, manual))

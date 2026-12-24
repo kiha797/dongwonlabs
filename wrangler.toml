@@ -11,8 +11,8 @@ compatibility_date = "2024-12-18"
 # 대시보드에서 넣은 변수를 배포할 때 지우지 않음
 keep_vars = true
 
-# 도메인 연결 전에도 접속할 수 있는 예비 주소 (https://mozzilab.<계정이름>.workers.dev)
-workers_dev = true
+# 예비 주소는 쓰지 않음 (직원 전용)
+workers_dev = false
 
 # 배포 직전: 모찌한글 웹 버전(핸드폰 · 브라우저용)을 다운로드 페이지에서 받아 web/public/hwp 에 둔다
 # (받을 버전은 web/hwp-version.txt — 설치파일 배포가 끝나면 자동으로 바뀌고, 그 변경으로 홈페이지가 다시 배포됨)
@@ -21,10 +21,13 @@ workers_dev = true
 # 그림·CSS 같은 고정 파일
 [assets]
 directory = "./web/public"
+binding = "ASSETS"
+# 모찌한글 웹은 로그인 확인을 먼저 거친다
+run_worker_first = ["/hwp/*"]
 
 # 2차 도메인 연결 (ipharmkorea.com - 동원 회사 계정 dongwon4)
 [[routes]]
-pattern = "lab.ipharmkorea.com"
+pattern = "labs.ipharmkorea.com"
 custom_domain = true
 
 # 데이터베이스 (Cloudflare D1)
@@ -33,6 +36,16 @@ custom_domain = true
 binding = "DB"
 database_name = "mozzilab-db"
 database_id = "446ebf93-8f7a-489c-8ec7-77d033c60e93"
+
+# 설치파일 보관함
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "dongwon-labs"
+
+# DW웍스 (로그인 확인)
+[[services]]
+binding = "WORKS"
+service = "dwworks"
 
 # PC 프로그램 실시간 알림 통로 (유료 전환 · 기기 해제가 켜져 있는 프로그램에 바로 반영되게)
 [[durable_objects.bindings]]
@@ -43,13 +56,12 @@ class_name = "LiveHub"
 tag = "v1-live"
 new_sqlite_classes = ["LiveHub"]
 
-# 매일 00:00 UTC = 한국 시간 오전 9시 정기결제 실행
+# 매일 00:00 UTC = 한국 시간 오전 9시 오래된 로그인 코드 정리
 [triggers]
 crons = ["0 0 * * *"]
 
 # 공개해도 되는 설정 (비밀번호·결제 키는 여기 넣지 말고 대시보드의 Secret 으로!)
 [vars]
-SITE_URL = "https://lab.ipharmkorea.com"
+SITE_URL = "https://labs.ipharmkorea.com"
 COMPANY_NAME = "동원약품그룹"
 SUPPORT_EMAIL = ""
-CAPTURE_DOWNLOAD_URL = "https://github.com/kiha797/dongwonlabs/releases/latest/download/MochiCapture_Setup.exe"

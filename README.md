@@ -4,7 +4,7 @@
 
 <h1 align="center">🍡 모찌랩 (MozziLab)</h1>
 <p align="center"><b>말랑말랑, 누구나 쉬운 PC 도구</b><br>
-<a href="https://lab.ipharmkorea.com">lab.ipharmkorea.com</a></p>
+<a href="https://labs.ipharmkorea.com">labs.ipharmkorea.com</a></p>
 
 ---
 

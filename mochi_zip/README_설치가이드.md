@@ -17,7 +17,7 @@
 > Windows 11 은 오른쪽 클릭 후 **"추가 옵션 표시"** 를 누르면 보입니다.
 
 ## 설치
-- **일반 사용자**: https://lab.ipharmkorea.com 에서 **무료 다운로드** → `MochiZip_Setup.exe` 실행
+- **일반 사용자**: https://labs.ipharmkorea.com 에서 **무료 다운로드** → `MochiZip_Setup.exe` 실행
 - **직접 실행(개발)**: 파이썬 설치 후 이 폴더의 `1_install.bat` → `2_run.bat`
 - **exe 만들기**: `3_build_exe.bat` (GitHub 에서는 Actions 의 "설치파일 만들기"가 자동으로 만듭니다)
 

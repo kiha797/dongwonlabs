@@ -272,7 +272,7 @@ class LoginDialog(QDialog):
         self.verify_url = data["verify_url"]
         self.code.setText(data["user_code"])
         self.code.show()
-        self.info.setText("웹브라우저가 열리면 로그인(또는 회원가입)한 뒤\n아래 코드를 확인하고 [연결 승인]을 눌러 주세요.")
+        self.info.setText("웹브라우저가 열리면 동원 WORKS 계정으로 로그인한 뒤\n아래 코드를 확인하고 [연결 승인]을 눌러 주세요.")
         self.status.setText("승인을 기다리는 중… (10분 안에 완료해 주세요)")
         self.open_btn.setEnabled(True)
         self._open_browser()

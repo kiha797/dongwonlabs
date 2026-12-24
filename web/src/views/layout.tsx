@@ -7,7 +7,7 @@ import type { User } from "../db";
 export const BRAND = {
   name: "동원LABS",
   en: "DONGWON LABS",
-  slogan: "꼭 필요한 PC 도구를 무료로, 가볍게",
+  slogan: "동원약품그룹 직원용 PC 프로그램",
 };
 
 export interface PageCtx {
@@ -53,23 +53,21 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
           <nav class="nav">
             <a href="/#products">제품</a>
             <a href="/products/capture">모찌캡처</a>
-            <a href="/pricing">{c.s.plan_name}</a>
-            <a href="/pricing#faq">고객지원</a>
+            <a href="/hwp/">모찌한글 웹</a>
           </nav>
           {c.me ? (
             <details class="dropdown">
-              <summary class="btn btn-dark btn-sm">{displayName(c.me)} 님 {c.premium ? "⭐" : ""} ▾</summary>
+              <summary class="btn btn-dark btn-sm">{displayName(c.me)} 님 ▾</summary>
               <div class="dropdown-menu">
                 <a href="/mypage">마이페이지</a>
-                {!c.premium && <a href="/pricing">광고 없이 쓰기</a>}
+                <a href="https://works.ipharmkorea.com/">동원 WORKS</a>
                 {c.me.role === "admin" && <a href="/admin">관리자 사이트</a>}
                 <form method="post" action="/logout"><Csrf c={c} /><button>로그아웃</button></form>
               </div>
             </details>
           ) : (
             <>
-              <a class="btn btn-sm" href="/login">로그인</a>
-              <a class="btn btn-pink btn-sm" href="/signup">회원가입</a>
+              <a class="btn btn-pink btn-sm" href="/login">동원 WORKS로 로그인</a>
             </>
           )}
         </div>
@@ -83,7 +81,7 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
             <div>{BRAND.slogan}</div>
             <div class="small muted">© {c.company}{c.email ? ` · 문의 ${c.email}` : ""}</div>
           </div>
-          <div><a href="/terms">이용약관</a><a href="/privacy"><b>개인정보처리방침</b></a><a href="/pricing">요금제</a></div>
+          <div><a href="/terms">이용약관</a><a href="/privacy"><b>개인정보처리방침</b></a></div>
         </div>
       </footer>
     </body>
@@ -91,14 +89,10 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
 );
 
 const ADMIN_MENU: [string, string, string[]][] = [
-  ["/admin", "📊 대시보드", ["/admin"]],
-  ["/admin/users", "👥 회원 관리", ["/admin/users"]],
-  ["/admin/subscriptions", "⭐ 구독 관리", ["/admin/subscriptions"]],
-  ["/admin/payments", "💳 결제 내역", ["/admin/payments"]],
-  ["/admin/devices", "💻 라이선스(PC)", ["/admin/devices"]],
-  ["", "", []],
+  ["/admin", "📥 다운로드 기록", ["/admin"]],
+  ["/admin/users", "👥 사용한 직원", ["/admin/users"]],
+  ["/admin/devices", "💻 연결된 PC", ["/admin/devices"]],
   ["/admin/products", "📦 제품 관리", ["/admin/products"]],
-  ["/admin/settings", "⚙️ 설정", ["/admin/settings"]],
 ];
 
 export const AdminLayout = ({ c, children }: { c: PageCtx; children: Child }) => (
@@ -118,7 +112,6 @@ export const AdminLayout = ({ c, children }: { c: PageCtx; children: Child }) =>
           <form method="post" action="/logout"><Csrf c={c} /><button class="btn btn-sm btn-ghost" style="color:#e9dede;margin-left:6px">로그아웃</button></form>
         </aside>
         <section class="admin-main">
-          {c.testMode && <div class="flash flash-info">🧪 테스트 모드 — 토스페이먼츠 키가 없어 가상 결제로 동작합니다.</div>}
           <Flashes items={c.flashes} wrap={false} />
           {children}
         </section>

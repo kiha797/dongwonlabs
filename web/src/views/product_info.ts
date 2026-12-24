@@ -63,7 +63,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     formats: ["PDF", "PNG", "JPG", "BMP", "GIF", "WEBP", "TIFF"],
   },
   zip: {
-    headline: "암호 압축까지 되는 무료 압축 프로그램",
+    headline: "암호 압축까지 되는 압축 프로그램",
     intro: "파일에서 오른쪽 클릭 한 번으로 압축하고 풀어요. 다른 PC에서 만든 ZIP의 한글 이름이 깨져 있으면 자동으로 고쳐 줘요.",
     similar: "알집 · 반디집 대체",
     shots: [
@@ -88,7 +88,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
   },
   photo: {
     headline: "포토샵을 그대로, 모찌포토",
-    intro: "포토샵과 거의 같은 화면 · 메뉴 · 단축키라서 쓰던 그대로 바로 쓸 수 있어요. PSD 파일을 레이어 그대로 열고 저장하고, 무료로 써요.",
+    intro: "포토샵과 거의 같은 화면 · 메뉴 · 단축키라서 쓰던 그대로 바로 쓸 수 있어요. PSD 파일을 레이어 그대로 열고 저장해요.",
     similar: "포토샵 · 포토피아 대체",
     shots: [
       { src: "/img/shots/photo-editor.png", title: "포토샵과 같은 작업 화면", desc: "왼쪽 도구 상자, 위쪽 옵션 막대, 오른쪽 색상 · 속성 · 레이어 패널까지 익숙한 그대로예요." },
@@ -113,7 +113,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     formats: ["PSD", "PSB", "PNG", "JPG", "WEBP", "TIFF", "GIF", "BMP", "TGA", "ICO", "XCF", "KRA", "ORA"],
   },
   hwp: {
-    headline: "한글(HWP) 문서를 무료로, 모찌한글",
+    headline: "한글(HWP) 문서 편집, 모찌한글",
     intro: "한컴오피스가 없어도 .hwp · .hwpx 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본 그대로 보여 주고, PDF 로도 저장할 수 있어요.",
     similar: "한컴오피스 한글 · 한컴뷰어 대체",
     shots: [

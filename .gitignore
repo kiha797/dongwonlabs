@@ -25,3 +25,6 @@ node_modules/
 
 # 동원 복사본: 비밀번호 파일은 올리지 않음
 관리자_로그인.txt
+
+# 내 PC 시험용 설정
+wrangler.localtest.toml

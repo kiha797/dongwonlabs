@@ -7,7 +7,7 @@ APP_NAME = "모찌PDF"
 APP_ID = "MochiPDF"
 APP_SLUG = "pdf"               # 서버에 등록된 제품 코드
 APP_VERSION = "1.0.0"
-SERVER_URL = os.environ.get("MOCHI_SERVER", "https://lab.ipharmkorea.com").rstrip("/")
+SERVER_URL = os.environ.get("MOCHI_SERVER", "https://labs.ipharmkorea.com").rstrip("/")
 
 # 프로그램 아이콘 (민트색 모찌 + PDF)
 APP_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="gpdf" x1="0" y'

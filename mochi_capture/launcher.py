@@ -64,8 +64,6 @@ class Launcher(QWidget):
         self.menu.addSeparator()
         self.act_account = self.menu.addAction("로그인")
         self.act_account.triggered.connect(self._account_action)
-        self.act_noads = self.menu.addAction("광고 없이 쓰기 (모찌 플러스)")
-        self.act_noads.triggered.connect(lambda: self.ctrl.account.open_pricing())
         self.menu.addSeparator()
         self.menu.addAction(icon("settings"), "환경설정", self.ctrl.show_settings)
         self.menu.addAction(icon("help"), "도움말", self.ctrl.show_help)
@@ -153,7 +151,6 @@ class Launcher(QWidget):
             act.blockSignals(False)
         acc = self.ctrl.account
         self.act_account.setText(f"로그아웃 ({acc.name})" if acc.logged_in else "로그인")
-        self.act_noads.setVisible(not acc.premium)
 
     def _account_action(self):
         if self.ctrl.account.logged_in:

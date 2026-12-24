@@ -151,10 +151,10 @@
 - 웹 마이페이지(또는 관리자)에서 PC를 '해제'하면 그 PC는 자동으로 로그아웃됩니다.
 
 ### 서버 주소
-프로그램은 **https://lab.ipharmkorea.com** (Cloudflare 에 배포한 모찌랩 사이트)에 연결됩니다.
+프로그램은 **https://labs.ipharmkorea.com** (Cloudflare 에 배포한 모찌랩 사이트)에 연결됩니다.
 주소를 바꾸려면 `brand.py` 의 아래 줄을 고친 뒤 exe를 다시 만드세요.
 ```python
-SERVER_URL = os.environ.get("MOCHI_SERVER", "https://lab.ipharmkorea.com").rstrip("/")
+SERVER_URL = os.environ.get("MOCHI_SERVER", "https://labs.ipharmkorea.com").rstrip("/")
 ```
 
 ---

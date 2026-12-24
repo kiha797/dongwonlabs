@@ -21,8 +21,7 @@ pub const SLUG: &str = "@@SLUG@@";
 pub const APP_ID: &str = "@@APP_ID@@";
 pub const APP_NAME: &str = "@@NAME@@";
 pub const VERSION: &str = "@@VERSION@@";
-pub const SERVER: &str = "https://lab.ipharmkorea.com";
-const RELEASE_API: &str = "https://api.github.com/repos/kiha797/dongwonlabs/releases/latest";
+pub const SERVER: &str = "https://labs.ipharmkorea.com";
 const ACCENT: Color32 = Color32::from_rgb(0x4f, 0x5b, 0xff);
 const OFFLINE_GRACE_SECS: u64 = 7 * 24 * 3600;
 /// 켜져 있는 동안 새 버전을 확인하는 간격
@@ -312,10 +311,17 @@ impl State {
         if self.checking || self.update.as_ref().is_some_and(|u| u.downloading || u.ready.is_some()) {
             return;
         }
-        self.checking = true;
         self.last_update_check = Instant::now();
+        // 로그인한 직원만 새 버전을 받는다
+        let Some(t) = self.token() else {
+            if manual {
+                self.info_msg = Some("업데이트를 받으려면 먼저 로그인해 주세요. (동원 WORKS 계정)".into());
+            }
+            return;
+        };
+        self.checking = true;
         spawn(&self.tx, move || {
-            let (c, v) = request("GET", RELEASE_API, None, None);
+            let (c, v) = request("GET", &format!("/api/release?app={SLUG}"), None, Some(&t));
             Msg::Release(manual, c, v)
         });
     }
@@ -355,7 +361,7 @@ impl State {
                 l.user_code = v["user_code"].as_str().unwrap_or_default().into();
                 l.verify_url = v["verify_url"].as_str().unwrap_or_default().into();
                 l.interval = v["interval"].as_u64().unwrap_or(3).max(2);
-                l.info = "웹 브라우저에서 로그인(또는 회원가입)한 뒤\n아래 코드를 확인하고 [연결 승인]을 눌러 주세요.".into();
+                l.info = "웹 브라우저에서 동원 WORKS 계정으로 로그인한 뒤\n아래 코드를 확인하고 [연결 승인]을 눌러 주세요.".into();
                 l.next_poll = Some(Instant::now() + Duration::from_secs(l.interval));
                 open_url(&l.verify_url);
             }
@@ -619,16 +625,9 @@ pub fn title_controls(ui: &mut egui::Ui) {
                 if let Some(e) = s.cfg["account"]["email"].as_str() {
                     ui.weak(e);
                 }
-                ui.label(if s.premium() { "모찌 플러스 이용 중 · 광고 없음" } else { "무료 이용 중" });
                 ui.separator();
                 if ui.button("마이페이지").clicked() {
                     open_url(s.cfg["account"]["mypage_url"].as_str().unwrap_or("/mypage"));
-                }
-                if !s.premium() && ui.button("광고 없이 쓰기 (모찌 플러스)").clicked() {
-                    open_url(s.cfg["account"]["pricing_url"].as_str().unwrap_or("/pricing"));
-                }
-                if ui.button("구독 상태 새로고침").clicked() {
-                    s.refresh();
                 }
                 if ui.button("업데이트 확인").clicked() {
                     s.check_update(true);
@@ -639,7 +638,7 @@ pub fn title_controls(ui: &mut egui::Ui) {
                 }
             });
         } else {
-            let r = ui.add(btn).on_hover_text("동원LABS 계정으로 로그인 · 모찌 플러스 구독자는 광고 없이 사용");
+            let r = ui.add(btn).on_hover_text("동원 WORKS 계정으로 로그인 · 새 버전 자동 설치");
             if r.clicked() {
                 s.start_login();
             }

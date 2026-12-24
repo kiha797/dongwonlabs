@@ -54,7 +54,7 @@ export function safeEqual(a: string, b: string): boolean {
 }
 
 // ---------- 세션 쿠키 (서명해서 위조 방지) ----------
-export interface Session { uid?: number; csrf: string; exp: number; oauth_state?: string; next?: string }
+export interface Session { ref?: string; chk?: number; uid?: number; csrf: string; exp: number; oauth_state?: string; next?: string }
 
 async function hmac(secret: string, data: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -117,7 +117,8 @@ export function takeFlash(c: Context): Flash[] {
 }
 
 export function safeNext(v: string | undefined | null, fallback = "/"): string {
-  return v && v.startsWith("/") && !v.startsWith("//") ? v : fallback;
+  // 역슬래시·탭·줄바꿈은 브라우저가 외부 주소로 해석할 수 있어 막는다
+  return v && v.startsWith("/") && !v.startsWith("//") && !/[\\\x00-\x1f]/.test(v) ? v : fallback;
 }
 
 // ---------- 소셜 로그인 ----------

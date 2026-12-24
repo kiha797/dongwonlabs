@@ -173,16 +173,16 @@ def apply_photo(root, version):
     # 도움말 · 시작 화면 링크: 원본 커뮤니티 대신 모찌랩
     links = f"{ui}/src/links.rs"
     edit(root, links, 'pub const DISCORD: &str = "https://discord.gg/artcraft";',
-         'pub const DISCORD: &str = "https://lab.ipharmkorea.com";')
+         'pub const DISCORD: &str = "https://labs.ipharmkorea.com";')
     edit(root, links, 'pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";',
-         'pub const ARTCRAFT_WEBSITE: &str = "https://lab.ipharmkorea.com";')
+         'pub const ARTCRAFT_WEBSITE: &str = "https://labs.ipharmkorea.com";')
     edit(root, links, 'pub const GITHUB: &str = "https://github.com/storytold/photocraft";',
-         'pub const GITHUB: &str = "https://lab.ipharmkorea.com/pricing";')
-    edit(root, links, '(tl!("GitHub"), GITHUB)', '("광고 없이 쓰기", GITHUB)')
+         'pub const GITHUB: &str = "https://labs.ipharmkorea.com";')
+    edit(root, links, '(tl!("GitHub"), GITHUB)', '("동원LABS 홈페이지", GITHUB)')
     edit(root, links, 'pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";',
-         'pub const APP_PAGE: &str = "https://lab.ipharmkorea.com/products/photo";')
+         'pub const APP_PAGE: &str = "https://labs.ipharmkorea.com/products/photo";')
     edit(root, links, 'pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";',
-         'pub const ISSUES: &str = "https://lab.ipharmkorea.com/support";')
+         'pub const ISSUES: &str = "https://labs.ipharmkorea.com/support";')
     edit(root, links, 'tl!("Join us on Discord")', '"동원LABS 홈페이지"')
     edit(root, links, '(tl!("ArtCraft"), ARTCRAFT_WEBSITE)', '("동원LABS 제품 모두 보기", ARTCRAFT_WEBSITE)')
     edit(root, links, '(tl!("모찌포토 website"), APP_PAGE)', '("모찌포토 소개", APP_PAGE)')
@@ -190,7 +190,7 @@ def apply_photo(root, version):
     edit(root, f"{ui}/src/canvas.rs", 'tl!("open source").into()', '"무료 · 동원LABS".into()')
     edit(root, "crates/engine/src/shell_commands.rs", '"Join the ArtCraft Discord…"', '"동원LABS 홈페이지"')
     edit(root, "crates/engine/src/shell_commands.rs", '"ArtCraft Website"', '"동원LABS 제품 모두 보기"')
-    edit(root, "crates/engine/src/shell_commands.rs", '"모찌포토 on GitHub"', '"광고 없이 쓰기 (모찌 플러스)"')
+    edit(root, "crates/engine/src/shell_commands.rs", '"모찌포토 on GitHub"', '"동원LABS 홈페이지"')
     # 정보 창: 모찌 버전 + 원본 출처
     edit(root, f"{ui}/src/dialogs.rs",
          'ui.label(crate::i18n::fmt(tl!("Version {version}"), &[("version", &photocraft_engine::build_info::long_version())]));',
@@ -261,21 +261,21 @@ def apply_vector(root, version):
     # 링크: 원본 커뮤니티 대신 모찌랩
     help_rs = "crates/engine/src/cmd/help.rs"
     edit(root, help_rs, 'pub const DISCORD_URL: &str = "https://discord.gg/artcraft";',
-         'pub const DISCORD_URL: &str = "https://lab.ipharmkorea.com";')
+         'pub const DISCORD_URL: &str = "https://labs.ipharmkorea.com";')
     edit(root, help_rs, 'pub const WEBSITE_URL: &str = "https://getartcraft.com";',
-         'pub const WEBSITE_URL: &str = "https://lab.ipharmkorea.com";')
-    edit(root, help_rs, '    format!("https://github.com/storytold/{APP_ID}")', '    "https://lab.ipharmkorea.com/pricing".to_string()')
+         'pub const WEBSITE_URL: &str = "https://labs.ipharmkorea.com";')
+    edit(root, help_rs, '    format!("https://github.com/storytold/{APP_ID}")', '    "https://labs.ipharmkorea.com".to_string()')
     edit(root, help_rs, '"{} → {url} the ArtCraft community Discord"', '"{} → {url}"')
-    edit(root, help_rs, '    format!("{WEBSITE_URL}/apps/{APP_ID}")', '    "https://lab.ipharmkorea.com/products/vector".to_string()')
-    for a, b in (('"Join Our Discord"', '"동원LABS 홈페이지"'), ('"ArtCraft Website"', '"동원LABS 제품 모두 보기"'), ('"모찌벡터 on GitHub"', '"광고 없이 쓰기 (모찌 플러스)"'),
-                 ('tl!("Source code on GitHub")', '"광고 없이 쓰기 (모찌 플러스)"'),
+    edit(root, help_rs, '    format!("{WEBSITE_URL}/apps/{APP_ID}")', '    "https://labs.ipharmkorea.com/products/vector".to_string()')
+    for a, b in (('"Join Our Discord"', '"동원LABS 홈페이지"'), ('"ArtCraft Website"', '"동원LABS 제품 모두 보기"'), ('"모찌벡터 on GitHub"', '"동원LABS 홈페이지"'),
+                 ('tl!("Source code on GitHub")', '"동원LABS 홈페이지"'),
                  ('"모찌벡터 on getartcraft.com"', '"모찌벡터 소개 페이지"'), ('tl!("ArtCraft website")', '"동원LABS 제품 모두 보기"'),
                  ('tl!("Join our Discord")', '"동원LABS 홈페이지"')):
         replace_in_tree(root, ["crates"], a, b)
     com = f"{ui}/src/community.rs"
     edit(root, com, "const DISCORD: Color32 = Color32::from_rgb(0x58, 0x65, 0xF2);",
          "const DISCORD: Color32 = Color32::from_rgb(0xff, 0x6f, 0x91);")
-    edit(root, com, 'tl!("Join the ArtCraft community on Discord (discord.gg/artcraft)")', '"동원LABS 홈페이지 (lab.ipharmkorea.com)"')
+    edit(root, com, 'tl!("Join the ArtCraft community on Discord (discord.gg/artcraft)")', '"동원LABS 홈페이지 (labs.ipharmkorea.com)"')
     # 정보 창: 모찌 버전 + 원본 출처
     about = f"{ui}/src/dialogs/about.rs"
     edit(root, about, '&[("version", env!("CARGO_PKG_VERSION"))],',
@@ -331,7 +331,7 @@ def apply_hwp(root, version):
     about = f"{st}/src/ui/about-dialog.ts"
     edit(root, about, "titleEn.textContent = 'HWP/HWPX Compatible Module for Rust';", "titleEn.textContent = '모찌한글';")
     edit(root, about, "version.textContent = `Version ${__APP_VERSION__}`;", f"version.textContent = '버전 {version}';")
-    edit(root, about, "tech.textContent = 'Rust + WebAssembly + TypeScript';", "tech.textContent = '동원LABS · lab.ipharmkorea.com';")
+    edit(root, about, "tech.textContent = 'Rust + WebAssembly + TypeScript';", "tech.textContent = '동원LABS · labs.ipharmkorea.com';")
     edit(root, about, "copyright.textContent = '\\u00A9 2026 rhwp: Edward Kim';",
          "copyright.textContent = '\\u00A9 2026 동원LABS · 오픈소스 라이선스 전문은 설치 폴더의 licenses 폴더에 있습니다.';")
     for loc, pairs in (("ko", (('"HWP 오픈소스 편집"', '"HWP · HWPX 문서 편집기"'), ("rhwp 기본 지원 글꼴", "모찌한글 기본 지원 글꼴"),

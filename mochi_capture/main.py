@@ -116,8 +116,7 @@ class Controller(QObject):
     def login(self, parent=None):
         self.launcher.hide()
         if self.account.login(parent) and self.account.logged_in:
-            msg = ("모찌 플러스 이용 중 — 광고 없이 쓸 수 있어요! ⭐" if self.account.premium
-                   else "무료 회원으로 로그인했어요. 광고를 없애려면 모찌 플러스를 구독하세요.")
+            msg = "새 버전이 나오면 자동으로 설치돼요."
             show_toast("로그인 완료", f"{self.account.name} 님, {msg}", msec=5000)
 
     def logout(self):
@@ -156,7 +155,7 @@ class Controller(QObject):
     def _sync_tray_menu(self):
         a = self.account
         self.tray_account.setText(("⭐ " if a.premium else "") + f"{a.name} 님 (마이페이지)" if a.logged_in
-                                  else "로그인 (광고 없이 쓰기)")
+                                  else "로그인 (자동 업데이트)")
 
     def _tray_account(self):
         if self.account.logged_in:
@@ -214,8 +213,8 @@ class Controller(QObject):
             hk = self.cfg["hotkeys"][mode]
             lines.append(f"{hotkey_label(hk) if hk.get('on') else '(사용 안 함)'} : {MODE_TITLES[mode]}")
         acc = self.account
-        state = (f"{acc.name} 님 · " + ("⭐ 모찌 플러스 (광고 없음)" if acc.premium else "무료 회원")) \
-            if acc.logged_in else "로그인 안 함 (무료)"
+        state = (f"{acc.name} 님") \
+            if acc.logged_in else "로그인 안 함 (자동 업데이트 꺼짐)"
         self._message(QMessageBox.Information, f"{APP_NAME} 도움말",
                                 f"{APP_NAME} v{APP_VERSION}  ·  {BRAND_NAME}\n계정: {state}\n"
                                 f"웹사이트: {SERVER_URL}\n\n"
