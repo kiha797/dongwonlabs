@@ -39,7 +39,7 @@ EDITS = {
     ],
     "slide/dialogs.js": [("워드아트", "글자 꾸미기", None)],
     "slide/tabs.js": [("워드아트", "글자 꾸미기", None)],
-    "app/js/fonts.js": [("MozziDocs", "모찌문서", None)],
+    "app/js/fonts.js": [("MozziDocs", "모찌Docs", None)],
 }
 FILES = [*sorted(p for d in ("memo", "slide") for p in (SRC / d).iterdir() if p.suffix in (".js", ".css")),
          *(SRC / "app" / n for n in ("app.css", "office.css", "js/office.js", "js/ui.js", "js/pkg.js", "js/fonts.js", "js/font-names.js")),

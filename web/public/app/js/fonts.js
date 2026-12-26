@@ -6,7 +6,7 @@ import { el, pop } from "./ui.js";
 import { KNOWN } from "./font-names.js";
 
 export const BASE = ["맑은 고딕", "굴림", "돋움", "바탕", "궁서", "나눔고딕", "나눔명조", "Pretendard", "Arial", "Calibri", "Tahoma", "Verdana", "Georgia", "Times New Roman", "Courier New", "Consolas"];
-const KEY = "mz_fonts", FILES = "mz_font_files", SEEN = "mz_fonts_seen", ASKED = "mz_fonts_asked", DOCS = "rhwp-local-fonts";     // DOCS: 모찌문서 가 켜질 때 읽는 자리
+const KEY = "mz_fonts", FILES = "mz_font_files", SEEN = "mz_fonts_seen", ASKED = "mz_fonts_asked", DOCS = "rhwp-local-fonts";     // DOCS: 모찌Docs 가 켜질 때 읽는 자리
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const saved = () => { const c = read(KEY); return c?.v === 2 && Array.isArray(c.f) ? c : null; };      // v: 적어 두는 모양이 바뀌면 올린다 (옛 목록은 버리고 다시 불러오게)
 const chan = "BroadcastChannel" in window ? new BroadcastChannel("mz-fonts") : null, subs = new Set();
@@ -87,7 +87,7 @@ export async function load() {
   const seen = new Set(), list = out.filter((o) => !seen.has(o[1]) && seen.add(o[1])), n = new Map(); for (const o of list) n.set(o[2], (n.get(o[2]) || 0) + 1); for (const o of list) if (n.get(o[2]) > 1) o[2] = o[1];      // 화면 이름이 겹치면 문서에 적는 이름으로 가른다
   list.sort((a, b) => a[2].localeCompare(b[2], "ko"));
   localStorage.setItem(KEY, JSON.stringify({ v: 2, t: Date.now(), n: all.length, f: list }));
-  try { localStorage.setItem(DOCS, JSON.stringify({ version: 3, detectedAt: new Date().toISOString(), source: "local-font-access", families: [...rows.keys()], fontRecords: docs })); } catch { /* 자리가 모자라면 모찌문서 는 문서마다 확인한다 */ }
+  try { localStorage.setItem(DOCS, JSON.stringify({ version: 3, detectedAt: new Date().toISOString(), source: "local-font-access", families: [...rows.keys()], fontRecords: docs })); } catch { /* 자리가 모자라면 모찌Docs 는 문서마다 확인한다 */ }
   tell(); return list.length;
 }
 /** 이미 허락했다면 조용히 읽는다: 목록이 없으면 바로, 있으면 하루에 한 번 새로 설치한 글꼴이 있는지 */
@@ -219,7 +219,7 @@ export function panel(docsOpen = () => false) {
     body.replaceChildren(
       el("p", {}, supported() ? (pc.length ? `내 PC 글꼴 ${pc.length}종을 쓰고 있어요. 새 글꼴을 설치했다면 다시 불러오세요.` : (seen().length ? `널리 쓰는 글꼴 ${seen().length}종은 저절로 찾아 두었어요. ` : "") + "한 번만 허락하면 이 PC 에 설치된 글꼴이 하나도 빠짐없이 모든 프로그램에 나타나요.") : "이 브라우저는 설치된 글꼴의 목록을 읽을 수 없어요. PC 의 크롬이나 엣지에서 열거나, 쓰고 싶은 글꼴 파일(.ttf · .otf)을 더해 주세요."),
       ...(mine.length ? [el("ul", { class: "ffiles" }, mine.map(([id, n, w]) => el("li", {}, el("span", { style: `font-family:${q(n)};font-weight:${w || 400}` }, n + (w ? " (굵게)" : "")), el("button", { type: "button", class: "ic", "aria-label": n + " 빼기", onclick: async () => { await removeFile(id); draw(); } }, "✕"))))] : []));
-    row.replaceChildren(...controls((t, bad) => { say.textContent = t + (!bad && docsOpen() ? "\n열려 있는 모찌문서 에는 다시 열 때 나타나요." : ""); say.className = "say" + (bad ? " bad" : ""); say.hidden = false; draw(); }), ...(pc.length ? [el("button", { type: "button", class: "fbtn", onclick: () => { forget(); say.textContent = "글꼴 목록을 지웠어요."; say.className = "say"; say.hidden = false; draw(); } }, "목록 지우기")] : []));
+    row.replaceChildren(...controls((t, bad) => { say.textContent = t + (!bad && docsOpen() ? "\n열려 있는 모찌Docs 에는 다시 열 때 나타나요." : ""); say.className = "say" + (bad ? " bad" : ""); say.hidden = false; draw(); }), ...(pc.length ? [el("button", { type: "button", class: "fbtn", onclick: () => { forget(); say.textContent = "글꼴 목록을 지웠어요."; say.className = "say"; say.hidden = false; draw(); } }, "목록 지우기")] : []));
   };
   draw();
   pop("내 PC 글꼴 쓰기", body, row, say, el("p", { class: "sm" }, "글꼴은 이 브라우저 안에서만 쓰고 어디로도 보내지 않아요. 글꼴마다 쓸 수 있는 범위(개인 · 상업 · 인쇄)가 다르니, 판매하거나 배포할 작업물은 그 글꼴의 사용 조건을 확인해 주세요."));

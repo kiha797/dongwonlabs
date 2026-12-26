@@ -21,8 +21,6 @@ site.get("/", async (c) => {
   return c.html(<V.Home c={pageCtx(c)} products={products} />);
 });
 
-// 모찌문서 웹은 여기서 제공하지 않는다 (동원 WORKS 첨부파일 미리보기로만 쓴다). 옛 주소는 설치 프로그램 소개로 보낸다
-for (const p of ["/hwp", "/hwp/*"]) site.get(p, (c) => c.redirect("/products/hwp"));
 // 모찌메모 · 모찌슬라이드: 동원 WORKS 메뉴에서 여는 웹 화면 (로그인 확인은 index.tsx 가 먼저 한다)
 // 발표 자료는 이 브라우저 안에만 있고, 메모는 본인이 켰을 때만 회사 서버로 간다. 아래 규칙 때문에 화면이 다른 사이트로 자료를 보낼 수 없다
 const TOOL_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob: https://cdn.jsdelivr.net; connect-src 'self' data: blob:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
@@ -47,6 +45,17 @@ site.get("/cell/", async (c) => {
   c.header("Referrer-Policy", "no-referrer");
   c.header("Cache-Control", "private, no-store");
   return c.html((await r.text()).replace(/((?:href|src)=")\.\//g, "$1/viewer/cell/"));
+});
+// 모찌Docs: 동원 WORKS 메뉴에서 여는 웹 화면. 화면 파일은 배포.py 가 public/hwp 에 두고, 첫 화면(page.txt)은 로그인을 확인한 뒤 여기서만 내보낸다
+site.get("/hwp", (c) => c.redirect("/hwp/"));
+site.get("/hwp/", async (c) => {
+  const r = await c.env.ASSETS.fetch(new Request(new URL("/hwp/page.txt", c.req.url)));
+  if (!r.ok) return c.notFound();
+  c.header("Content-Security-Policy", TOOL_CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'") + "; worker-src 'self' blob:; manifest-src 'self'");
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("Referrer-Policy", "no-referrer");
+  c.header("Cache-Control", "private, no-store");
+  return c.html((await r.text()).replace('<html lang="ko">', `<html lang="ko" data-u="${c.get("user")!.id}">`));
 });
 // 모찌메모 자료 (로그인 · 요청 출처 확인은 index.tsx 가 먼저 한다)
 site.get("/memo/data", (c) => { const q = new URLSearchParams(); for (const k of ["id", "since"]) { const v = c.req.query(k); if (v) q.set(k, v); } return memoData(c.env, c.get("session").ref!, q.size ? `?${q}` : ""); });

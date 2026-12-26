@@ -10,7 +10,7 @@ from apply import KIT, mozzi_core, read, write  # noqa: E402
 
 
 def main(version):
-    """모찌셀: 데스크톱 앱(Tauri) 소스를 build/desk 에 모은다. 로그인 · 업데이트 코드는 모찌문서와 같다"""
+    """모찌셀: 데스크톱 앱(Tauri) 소스를 build/desk 에 모은다. 로그인 · 업데이트 코드는 모찌Docs와 같다"""
     from PIL import Image
     app = {"name": "모찌셀", "app_id": "MochiCell", "slug": "cell"}
     hwp = os.path.join(REPO, "mochi_hwp", "desk")

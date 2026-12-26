@@ -1,7 +1,7 @@
 {
-  "name": "모찌문서",
-  "short_name": "모찌문서",
-  "description": ".hwp · .hwpx 문서를 핸드폰과 브라우저에서 열고 고치기",
+  "name": "모찌Docs",
+  "short_name": "모찌Docs",
+  "description": ".hwp · .hwpx · .docx 문서를 핸드폰과 브라우저에서 열고 고치기",
   "start_url": "/hwp/",
   "scope": "/hwp/",
   "display": "standalone",

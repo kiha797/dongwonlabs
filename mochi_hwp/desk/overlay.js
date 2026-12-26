@@ -1,4 +1,4 @@
-// 모찌문서: 편집 화면 위에 동원LABS 로그인 · 광고 · 업데이트 알림을 그린다.
+// 모찌Docs: 편집 화면 위에 동원LABS 로그인 · 광고 · 업데이트 알림을 그린다.
 // (상태와 동작은 Rust 쪽 mozzi.rs 가 맡고, 여기서는 1초마다 상태를 받아 화면만 바꾼다)
 (function () {
   if (window.__mozziOverlay) return;

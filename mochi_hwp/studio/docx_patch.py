@@ -1,4 +1,4 @@
-"""모찌문서에 .docx 열기 · 저장을 붙인다 (artcraft_kit/apply.py 의 apply_hwp 가 부른다)
+"""모찌Docs에 .docx 열기 · 저장을 붙인다 (artcraft_kit/apply.py 의 apply_hwp 가 부른다)
 
 열기: .docx → (docx/read.ts) → .hwpx 바이트 → 원래 편집기가 연다
 저장: 편집기가 만든 .hwpx 바이트 → (docx/write.ts) → .docx
@@ -32,7 +32,7 @@ def apply_docx(root, st, edit):
        f"      accept: {{ '{MIME}': ['.docx'] }},\n    }},\n  }},\n")
 
     f = "src/command/save-target.ts"
-    ed(f, "function saveFormatForFileName(", "/** 모찌문서가 직접 만들어 저장한 .docx — 다시 저장할 때 묻지 않고 그대로 덮어쓴다 */\n"
+    ed(f, "function saveFormatForFileName(", "/** 모찌Docs가 직접 만들어 저장한 .docx — 다시 저장할 때 묻지 않고 그대로 덮어쓴다 */\n"
        "const ownDocxHandles = new WeakSet<object>();\n\n"
        "export function markDocxSaveHandle(handle: NamedSaveHandle | null): void {\n"
        "  if (handle) ownDocxHandles.add(handle);\n}\n\n"

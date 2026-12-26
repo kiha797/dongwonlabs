@@ -1,6 +1,6 @@
-//! 모찌문서 — HWP · HWPX 문서 편집기 (Windows 데스크톱)
+//! 모찌Docs — HWP · HWPX 문서 편집기 (Windows 데스크톱)
 //!
-//! - 창 안의 편집 화면은 빌드할 때 넣은 웹 화면(rhwp-studio 를 모찌문서로 바꾼 것)이다.
+//! - 창 안의 편집 화면은 빌드할 때 넣은 웹 화면(rhwp-studio 를 모찌Docs로 바꾼 것)이다.
 //! - 탐색기에서 .hwp 파일을 두 번 누르면 그 파일을 `mozzidoc` 주소로 화면에 넘겨 바로 연다.
 //! - 동원LABS 로그인 · 광고 · 자동 업데이트는 mozzi.rs 가 하고, 화면 표시는 overlay.js 가 한다.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -93,6 +93,6 @@ fn main() {
         })
         .run(tauri::generate_context!());
     if let Err(e) = result {
-        eprintln!("모찌문서를 시작하지 못했어요: {e}");
+        eprintln!("모찌Docs를 시작하지 못했어요: {e}");
     }
 }

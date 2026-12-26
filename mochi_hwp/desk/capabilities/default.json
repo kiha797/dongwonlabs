@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "모찌문서 기본 권한",
+  "description": "모찌Docs 기본 권한",
   "windows": ["main"],
   "permissions": ["core:default"]
 }
