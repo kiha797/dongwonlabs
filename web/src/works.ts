@@ -21,6 +21,12 @@ async function ask(env: Env, body: Record<string, unknown>): Promise<{ user: Wor
   return { user: d.user, sessionRef: d.sessionRef };
 }
 
+/** 모찌메모 보관: 메모는 동원 WORKS 에 둔다. 누구의 메모인지는 WORKS 가 이 로그인(ref)으로 정하고, 여기서는 그대로 전한다 */
+export async function memoData(env: Env, ref: string, query: string, body?: string): Promise<Response> {
+  const r = await env.WORKS.fetch(`${WORKS}/api/memos${query}`, { method: body === undefined ? "GET" : "POST", body, headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.LABS_SYNC_TOKEN || ""}`, "x-labs-session": ref } });
+  return new Response(r.body, { status: r.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
+}
+
 const unavailable = () => new HTTPException(503, { message: "동원 WORKS 로그인 확인이 잠시 되지 않습니다. 잠시 후 다시 시도해 주세요." });
 
 export const newState = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");

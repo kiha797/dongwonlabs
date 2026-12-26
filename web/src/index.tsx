@@ -28,11 +28,12 @@ app.use("*", async (c, next) => {
   const session = await loadSession(c);
   c.set("session", session);
   const post = c.req.method === "POST", path = c.req.path;
+  const data = path === "/memo/data";          // 화면이 뒤에서 부르는 주소: 로그인은 WORKS 가 요청마다 확인한다
   const open = path === "/login" || path === "/auth/callback" || path === "/auth/works";
   let user = session.uid && session.ref ? await getUser(c.env, session.uid) : null;
   if (user && user.status !== "active") user = null;
   // DW웍스 로그인이 살아 있는지 5분마다(저장·다운로드는 매번) 다시 확인한다
-  if (user && !open && (post || path.startsWith("/download/") || path.startsWith("/admin") || Date.now() - (session.chk || 0) > RECHECK_MS)) {
+  if (user && !open && ((post && !data) || path.startsWith("/download/") || path.startsWith("/admin") || Date.now() - (session.chk || 0) > RECHECK_MS)) {
     const r = await sessionAlive(c.env, session.ref!, session.chk || 0);
     if (r.checked && (!r.user || r.user.id !== user.provider_id)) user = null;
     else if (r.checked) {
@@ -44,6 +45,8 @@ app.use("*", async (c, next) => {
   }
   c.set("user", user);
   c.set("premium", true);   // 직원용: 모든 기능 사용 (예전 화면 코드와 맞추기 위한 값)
+  if (data && !user) return c.json({ error: "동원 WORKS 로그인이 필요합니다." }, 401);
+  if (data && post) return c.req.header("Origin") === new URL(c.req.url).origin ? next() : c.json({ error: "요청 출처를 확인할 수 없습니다." }, 403);
   if (!user && !open) {
     if (post) return c.text("동원 WORKS 로그인이 필요합니다.", 401);
     const u = new URL(c.req.url);

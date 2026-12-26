@@ -1,7 +1,7 @@
 // 사용자 사이트 - 홈, 제품, 요금제, 로그인/회원가입, 마이페이지, 구독 결제, PC 로그인 승인
 import { Hono } from "hono";
 import { randomToken, safeNext, saveSession, sha256 } from "../auth";
-import { exchange, fileOf, newState, redeem, sendFile, upsertUser, WORKS } from "../works";
+import { exchange, fileOf, memoData, newState, redeem, sendFile, upsertUser, WORKS } from "../works";
 import { activeDevices, now, type DeviceCode, type Product, LINKS } from "../db";
 import { type AppEnv, type C, flashRedirect, form, pageCtx } from "../ctx";
 import * as V from "../views/pages";
@@ -24,7 +24,7 @@ site.get("/", async (c) => {
 // 모찌문서 웹은 여기서 제공하지 않는다 (동원 WORKS 첨부파일 미리보기로만 쓴다). 옛 주소는 설치 프로그램 소개로 보낸다
 for (const p of ["/hwp", "/hwp/*"]) site.get(p, (c) => c.redirect("/products/hwp"));
 // 모찌메모 · 모찌슬라이드: 동원 WORKS 메뉴에서 여는 웹 화면 (로그인 확인은 index.tsx 가 먼저 한다)
-// 메모 · 발표 자료는 이 브라우저 안에만 있고, 아래 규칙 때문에 화면이 다른 사이트로 자료를 보낼 수도 없다
+// 발표 자료는 이 브라우저 안에만 있고, 메모는 본인이 켰을 때만 회사 서버로 간다. 아래 규칙 때문에 화면이 다른 사이트로 자료를 보낼 수 없다
 const TOOL_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob: https://cdn.jsdelivr.net; connect-src 'self' data: blob:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 for (const slug of ["memo", "slide"] as const) {
   site.get(`/${slug}`, (c) => c.redirect(`/${slug}/`));
@@ -48,6 +48,9 @@ site.get("/cell/", async (c) => {
   c.header("Cache-Control", "private, no-store");
   return c.html((await r.text()).replace(/((?:href|src)=")\.\//g, "$1/viewer/cell/"));
 });
+// 모찌메모 자료 (로그인 · 요청 출처 확인은 index.tsx 가 먼저 한다)
+site.get("/memo/data", (c) => { const q = new URLSearchParams(); for (const k of ["id", "since"]) { const v = c.req.query(k); if (v) q.set(k, v); } return memoData(c.env, c.get("session").ref!, q.size ? `?${q}` : ""); });
+site.post("/memo/data", async (c) => { if (Number(c.req.header("Content-Length") || 0) > 16_000_000) return c.json({ error: "메모가 너무 큽니다." }, 413); return memoData(c.env, c.get("session").ref!, "", await c.req.text()); });
 site.get("/guide", (c) => c.html(<V.Guide c={pageCtx(c)} />));
 
 site.get("/products/:slug", async (c) => {
