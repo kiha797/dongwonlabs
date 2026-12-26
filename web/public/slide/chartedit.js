@@ -1,0 +1,44 @@
+// 차트 넣기 · 데이터 편집 · 종류와 구성 요소 바꾸기
+import { E, el, picked, draw, commit, ui, toast, copyOf } from "./core.js";
+import { KINDS, NF, blankChart, chartSvg, isRound, isBar } from "./chart.js";
+import { win, text, field } from "./ui.js";
+import { addChart } from "./ops.js";
+import { face } from "./render.js";
+
+export const theChart = () => { const p = picked(); return p.length === 1 && p[0].type === "chart" ? p[0] : null; };
+export const pic = (o, w = 150, h = 92, fs = 0) => chartSvg({ ...o, w: w * 3, h: h * 3, o: { ...o.o, fs: o.o?.fs || fs || 16 } }, E.doc.theme, face(E.doc.theme.font)).replace(/width="\d+" height="\d+"/, "");
+const mini = (k) => { const b = blankChart(k); b.title = ""; b.o = { lg: "n", ax: 0, ay: 0 }; return pic(b, 120, 74); };
+const kindGrid = (now, fn) => { const box = el("div"), draw1 = () => { const g = new Map(); for (const [k, t, f] of KINDS) { if (!g.has(f)) g.set(f, []); g.get(f).push([k, t]); } box.replaceChildren(...[...g].flatMap(([f, l]) => [el("h3", {}, f), el("div", { class: "kinds" }, l.map(([k, t]) => { const b = el("button", { type: "button", class: k === now ? "on" : "", "data-kind": k, onclick: () => { now = k; fn(k); draw1(); } }); b.innerHTML = mini(k); b.append(t); return b; }))])); }; draw1(); return box; };
+export async function insertChart(into) { let k = "column"; if (!(await win("차트 삽입", kindGrid(k, (v) => (k = v)), undefined, { wide: 660 }))) return; const it = addChart(blankChart(k), into?.type ? into : null); await editData(it, true); }
+export async function changeKind(it = theChart()) { let k = it.kind; if (!(await win("차트 종류 변경", kindGrid(k, (v) => (k = v)), undefined, { wide: 660 }))) return; setKind(it, k); }
+export const setKind = (it, k) => { if (isRound(k) && !isRound(it.kind) && it.values == null) it.values = false; if (isRound(k)) it.series = it.series.length ? it.series : blankChart(k).series; it.kind = k; draw(); commit(); ui(); };
+/* 데이터 편집: 표에서 복사한 칸을 그대로 붙여 넣을 수 있다 */
+export async function editData(it = theChart(), fresh) {
+  const keep = copyOf(it); let g = [["", ...it.series.map((s) => s.name)], ...Array.from({ length: Math.max(it.labels.length, ...it.series.map((s) => s.values.length)) }, (_, i) => [it.labels[i] ?? "", ...it.series.map((s) => s.values[i] ?? "")])]; const box = el("div", { class: "scroll" }), pv = el("div", { style: "height:190px;border:1px solid var(--line);border-radius:6px;overflow:hidden" });
+  const parse = () => { const rows = g.map((r) => r.map((v) => String(v ?? "").trim())); while (rows.length > 1 && rows.at(-1).every((v) => !v)) rows.pop(); const C = Math.max(...rows.map((r) => { let n = r.length; while (n && !r[n - 1]) n--; return n; })); if (rows.length < 2 || C < 2) return null; const n = (v) => { const x = parseFloat(String(v).replace(/,/g, "").replace(/[원$%]/g, "")); return Number.isFinite(x) ? (/%$/.test(v) ? x / 100 : x) : null; }; const series = []; for (let c = 1; c < C; c++) series.push({ ...(keep.series[c - 1] ? { c: keep.series[c - 1].c, pc: keep.series[c - 1].pc } : {}), name: rows[0][c] || `계열 ${c}`, values: rows.slice(1).map((r) => n(r[c] ?? "")) }); return series.some((s) => s.values.some((v) => v != null)) ? { labels: rows.slice(1).map((r) => r[0] || ""), series: JSON.parse(JSON.stringify(series)) } : null; };
+  const show = () => { const p = parse(); pv.innerHTML = p ? pic({ ...it, ...p}, 240, 66, 13) : ""; };
+  const grid = () => { const R = Math.max(g.length + 1, 6), C = Math.max(...g.map((r) => r.length)) + 1; box.replaceChildren(el("table", { class: "sheet" }, Array.from({ length: R }, (_, r) => el("tr", {}, Array.from({ length: C }, (_, c) => el("td", {}, el("input", { value: g[r]?.[c] ?? "", "aria-label": `${r + 1}행 ${c + 1}열`, "data-rc": r + "," + c, oninput: (e) => { while (g.length <= r) g.push([]); while (g[r].length <= c) g[r].push(""); g[r][c] = e.target.value; show(); }, onkeydown: (e) => { const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0] }[e.key]; if (!d || e.isComposing) return; e.preventDefault(); e.stopPropagation(); box.querySelector(`[data-rc="${r + d[0]},${c + d[1]}"]`)?.focus(); }, onpaste: (e) => { const t = e.clipboardData.getData("text/plain"); if (!/[\t\n]/.test(t)) return; e.preventDefault(); t.replace(/\r/g, "").replace(/\n$/, "").split("\n").forEach((l, i) => l.split("\t").forEach((v, k) => { while (g.length <= r + i) g.push([]); while (g[r + i].length <= c + k) g[r + i].push(""); g[r + i][c + k] = v.trim(); })); grid(); show(); } }))))))); };
+  grid(); show(); const ok = await win("데이터 편집", el("div", {}, el("p", {}, "첫 줄은 계열 이름, 첫 칸은 항목 이름이에요. 표에서 복사한 칸을 그대로 붙여 넣어도 돼요."), box, pv), [["확인", () => { if (!parse()) { toast("숫자가 있는 칸이 없어요.", true); return false; } }, "main"], ["취소", null]], { wide: 700 });
+  if (!ok) { if (fresh) ui(); return; } Object.assign(it, parse()); draw(); commit(); ui();
+}
+export const swapRC = (it = theChart()) => { const names = it.series.map((s) => s.name), labels = it.labels, n = Math.max(...it.series.map((s) => s.values.length)); it.series = Array.from({ length: n }, (_, i) => ({ name: String(labels[i] ?? i + 1), values: it.series.map((s) => s.values[i] ?? null) })); it.labels = names; draw(); commit(); ui(); };
+export const setO = (p, it = theChart()) => { it.o = { ...(it.o || {}) }; for (const [k, v] of Object.entries(p)) v === undefined ? delete it.o[k] : (it.o[k] = v); draw(); commit(); ui(); };
+export const setV = (p, it = theChart()) => { Object.assign(it, p); draw(); commit(); ui(); };
+// 구성 요소 추가
+export const elementMenu = () => {
+  const it = theChart(), o = it.o || {}, R = isRound(it.kind), yes = (v) => v !== 0, on = (t, chk, f) => ({ t, check: !!chk, on: f }), lg = o.lg || (R || it.series.length > 1 ? "b" : "n");
+  return [{ t: "차트 제목", sub: () => [on("없음", !it.title, () => setV({ title: "" })), on("차트 위", it.title, () => setV({ title: it.title || "차트 제목" })), null, { t: "제목 글 바꾸기…", on: askTitle }] },
+    !R && { t: "축", sub: () => [on("기본 가로", yes(o.ax), () => setO({ ax: yes(o.ax) ? 0 : undefined })), on("기본 세로", yes(o.ay), () => setO({ ay: yes(o.ay) ? 0 : undefined }))] },
+    !R && { t: "축 제목", sub: () => [on("기본 가로", o.tx, () => setO({ tx: o.tx ? undefined : "축 제목" })), on("기본 세로", o.ty, () => setO({ ty: o.ty ? undefined : "축 제목" })), null, { t: "축 제목 글 바꾸기…", on: askAxis }] },
+    { t: "데이터 레이블", sub: () => [on("없음", !it.values, () => setV({ values: false })), on("표시", it.values && !o.lb, () => { it.values = true; setO({ lb: undefined }); }), on(R ? "바깥쪽 끝에" : "안쪽에", it.values && !!o.lb, () => { it.values = true; setO({ lb: R ? "out" : "in" }); }), ...(R ? [null, on("백분율로", o.pct !== 0, () => setO({ pct: o.pct === 0 ? undefined : 0 }))] : [])] },
+    { t: "범례", sub: () => [["n", "없음"], ["r", "오른쪽"], ["t", "위쪽"], ["l", "왼쪽"], ["b", "아래쪽"]].map(([k, t]) => on(t, lg === k, () => setO({ lg: k }))) },
+    !R && { t: "눈금선", sub: () => [on(isBar(it.kind) ? "기본 주 세로" : "기본 주 가로", yes(o.gy), () => setO({ gy: yes(o.gy) ? 0 : undefined })), on(isBar(it.kind) ? "기본 주 가로" : "기본 주 세로", o.gx, () => setO({ gx: o.gx ? undefined : 1 }))] },
+    { t: "숫자 모양", sub: () => NF.map(([k, t]) => on(t, (o.nf || "") === k, () => setO({ nf: k || undefined }))) }].filter(Boolean);
+};
+const askTitle = async () => { const it = theChart(); let v = it.title || ""; if (await win("차트 제목", field("제목", text(v, (x) => (v = x))))) setV({ title: v }); };
+const askAxis = async () => { const it = theChart(), o = it.o || {}; let x = o.tx || "", y = o.ty || ""; if (await win("축 제목", el("div", {}, field("가로 축", text(x, (v) => (x = v))), field("세로 축", text(y, (v) => (y = v)))))) setO({ tx: x || undefined, ty: y || undefined }); };
+// 빠른 레이아웃 · 차트 스타일
+export const QUICK = [["레이아웃 1", { lg: "r" }, { title: 1, values: false }], ["레이아웃 2", { lg: "t", ay: 0, gy: 0 }, { title: 1, values: true }], ["레이아웃 3", { lg: "b" }, { title: 1, values: false }], ["레이아웃 4", { lg: "b", ay: 0, gy: 0 }, { title: 0, values: true }], ["레이아웃 5", { lg: "n", gy: 0 }, { title: 1, values: true }], ["레이아웃 6", { lg: "b", tx: "축 제목", ty: "축 제목" }, { title: 1, values: false }]];
+export const quick = (i) => { const it = theChart(), [, o, v] = QUICK[i]; it.o = { ...(it.o || {}), ax: undefined, ay: undefined, gy: undefined, tx: undefined, ty: undefined, ...o }; for (const k in it.o) if (it.o[k] === undefined) delete it.o[k]; it.title = v.title ? it.title || "차트 제목" : ""; it.values = v.values; draw(); commit(); ui(); };
+export const CSTYLES = [["스타일 1", {}], ["스타일 2", { gy: 0, ay: 0, gap: 90 }, 1], ["스타일 3", { bg: "t:bg2" }], ["스타일 4", { gap: 60, gx: 1 }], ["스타일 5", { bg: "#262626", tc: "#D9D9D9" }], ["스타일 6", { bg: "t:a0~80" }]];
+export const cstyle = (i) => { const it = theChart(), [, o, v] = CSTYLES[i]; for (const k of ["bg", "tc", "gap", "gx", "gy", "ay"]) { it.o ||= {}; delete it.o[k]; } Object.assign(it.o, o); if (v) it.values = true; draw(); commit(); ui(); };

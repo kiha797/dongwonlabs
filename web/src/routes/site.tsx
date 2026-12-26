@@ -6,6 +6,7 @@ import { activeDevices, now, type DeviceCode, type Product, LINKS } from "../db"
 import { type AppEnv, type C, flashRedirect, form, pageCtx } from "../ctx";
 import * as V from "../views/pages";
 import { notifyUser } from "../live";
+import webTools from "../web_tools.json";
 
 const site = new Hono<AppEnv>();
 
@@ -22,6 +23,20 @@ site.get("/", async (c) => {
 
 // 웹 버전은 여기서 제공하지 않는다 (동원 WORKS 첨부파일 미리보기로만 쓴다). 옛 주소는 설치 프로그램 소개로 보낸다
 for (const slug of ["hwp", "cell"]) for (const p of [`/${slug}`, `/${slug}/*`]) site.get(p, (c) => c.redirect(`/products/${slug}`));
+// 모찌메모 · 모찌슬라이드: 동원 WORKS 메뉴에서 여는 웹 화면 (로그인 확인은 index.tsx 가 먼저 한다)
+// 메모 · 발표 자료는 이 브라우저 안에만 있고, 아래 규칙 때문에 화면이 다른 사이트로 자료를 보낼 수도 없다
+const TOOL_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob: https://cdn.jsdelivr.net; connect-src 'self' data: blob:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+for (const slug of ["memo", "slide"] as const) {
+  site.get(`/${slug}`, (c) => c.redirect(`/${slug}/`));
+  site.get(`/${slug}/`, (c) => {
+    c.header("Content-Security-Policy", TOOL_CSP);
+    c.header("X-Content-Type-Options", "nosniff");
+    c.header("Referrer-Policy", "no-referrer");
+    c.header("Cache-Control", "private, no-store");
+    // data-u: 한 PC 를 여럿이 써도 메모가 섞이지 않게 저장 자리를 직원별로 나누는 번호
+    return c.html(webTools[slug].replace('<html lang="ko">', `<html lang="ko" data-u="${c.get("user")!.id}">`));
+  });
+}
 site.get("/guide", (c) => c.html(<V.Guide c={pageCtx(c)} />));
 
 site.get("/products/:slug", async (c) => {

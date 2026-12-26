@@ -1,0 +1,13 @@
+// 바로 쓰는 발표 틀. 글은 모두 바꿔 쓰라고 넣은 예시
+import { item, newDoc, newSlide, newTable, para, text } from "./model.js";
+let D = null;
+const set = (s, ph, l) => { const it = s.items.find((i) => i.ph === ph); if (it) it.tx.p = (Array.isArray(l) ? l : [l]).map((t) => para(t)); };
+const mk = (k, o, extra = []) => { const s = newSlide(D, k); for (const [a, b] of Object.entries(o)) set(s, a, b); s.items.push(...extra); return s; };
+const deck = (name, theme, f) => ({ name, make: () => { D = newDoc(theme); D.slides = f(); return D; } });
+const card = (i, n, t, b) => { const x = 70 + i * 390, g = "c" + i; return [item("shape", x, 190, 360, 420, { g, shape: "roundRect", adj: [0.05], fill: "t:bg2", tx: text("") }), item("text", x + 24, 220, 312, 70, { g, tx: text(n, { sz: 34, b: 1, c: "t:a" + i }) }), item("text", x + 24, 300, 312, 44, { g, tx: text(t, { sz: 20, b: 1 }) }), item("text", x + 24, 350, 312, 220, { g, tx: text(b, { sz: 16, c: "t:sub" }) })]; };
+const table = (rows, y = 180) => { const t = newTable(rows.length, rows[0].length, 70, y, 1140); rows.forEach((r, i) => r.forEach((v, k) => { t.cells[i][k].tx.p[0].r[0].t = v; })); return t; };
+export const DECKS = [
+  deck("업무 보고", "indigo", () => [mk("title", { title: "12월 업무 보고", sub: "부서 · 이름 · 날짜" }), mk("only", { title: "이번 달 한눈에" }, [0, 1, 2].flatMap((i) => card(i, ["128%", "1,240건", "4.8점"][i], ["목표 달성률", "처리한 주문", "고객 평점"][i], ["지난달보다 얼마나 늘었는지 한 줄로 적으세요.", "가장 많았던 요일이나 채널을 적으세요.", "좋아진 이유를 적으세요."][i]))), mk("only", { title: "월별 매출" }, [item("chart", 70, 170, 1140, 480, { kind: "column", title: "", labels: ["7월", "8월", "9월", "10월", "11월", "12월"], series: [{ name: "올해", values: [42, 45, 51, 49, 58, 66] }, { name: "지난해", values: [35, 38, 41, 44, 43, 47] }] })]), mk("body", { title: "다음 달 할 일", body: ["가장 중요한 일을 먼저 적으세요", "담당자와 마감일을 함께 적으세요", "도움이 필요한 일을 적으세요"] })]),
+  deck("제안서", "ocean", () => [mk("title", { title: "제안서 제목", sub: "받는 곳 · 보내는 곳 · 날짜" }), mk("body", { title: "왜 필요한가요", body: ["지금 겪고 있는 문제", "그대로 두면 생기는 일", "바꾸면 얻는 것"] }), mk("body", { title: "이렇게 해결합니다", body: ["핵심 방법 한 가지", "기존 방법과 다른 점", "적용에 걸리는 시간"] }), mk("only", { title: "일정과 비용" }, [table([["단계", "하는 일", "기간", "비용"], ["1단계", "조사 · 설계", "2주", ""], ["2단계", "제작 · 시험", "4주", ""], ["3단계", "적용 · 점검", "2주", ""]])]), mk("big", { title: "함께 시작해 보시겠어요?", sub: "연락처를 적으세요" })]),
+  deck("강의 · 교육", "forest", () => [mk("title", { title: "강의 제목", sub: "강사 이름" }), mk("body", { title: "오늘 배울 내용", body: ["첫 번째 주제", "두 번째 주제", "세 번째 주제"] }), mk("section", { title: "1. 첫 번째 주제", sub: "이 주제가 왜 중요한지 한 줄로" }), mk("two", { title: "비교해 보기", body: ["첫 번째 방법", "좋은 점", "아쉬운 점"], body2: ["두 번째 방법", "좋은 점", "아쉬운 점"] }), mk("big", { title: "질문 있으신가요?" })]),
+];
